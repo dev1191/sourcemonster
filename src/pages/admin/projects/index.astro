@@ -18,8 +18,13 @@ const allProjects = await getAllAdminProjects();
 <AdminLayout title="Projects | SourceMonster Admin" activeNav="projects">
   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200 dark:border-slate-800">
     <div>
-      <h1 class="text-2xl font-black text-slate-900 dark:text-white tracking-tight">Commercial Projects</h1>
-      <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Manage project showcases, CodeCanyon links, demos, and pricing metadata.</p>
+      <div class="flex items-center gap-2.5">
+        <h1 class="text-2xl font-black text-slate-900 dark:text-white tracking-tight">Commercial Projects</h1>
+        <Badge variant="outline" class="text-xs font-mono">
+          {allProjects.length} {allProjects.length === 1 ? "project" : "projects"}
+        </Badge>
+      </div>
+      <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Manage project showcases, direct pricing tiers, CodeCanyon links, and live demos.</p>
     </div>
     <div class="flex items-center gap-3">
       <Button href="/admin/projects/new" variant="primary" size="sm" icon="plus">
@@ -37,13 +42,14 @@ const allProjects = await getAllAdminProjects();
     searchPlaceholder="Search projects by title, slug, version..."
     containerClass="my-6"
   >
-    <TableHeader class="bg-slate-50 dark:bg-slate-950/80 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+    <TableHeader class="bg-slate-50 dark:bg-slate-950/80 text-xs font-semibold text-slate-600 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
       <TableRow class="border-b border-slate-200 dark:border-slate-800 hover:bg-transparent">
         <TableHead class="px-4 py-3.5 text-slate-600 dark:text-slate-400">Project</TableHead>
+        <TableHead class="px-4 py-3.5 text-slate-600 dark:text-slate-400">Price</TableHead>
         <TableHead class="px-4 py-3.5 text-slate-600 dark:text-slate-400">Version</TableHead>
         <TableHead class="px-4 py-3.5 text-slate-600 dark:text-slate-400">Status</TableHead>
         <TableHead class="px-4 py-3.5 text-slate-600 dark:text-slate-400">Featured</TableHead>
-        <TableHead class="px-4 py-3.5 text-slate-600 dark:text-slate-400">Sort Order</TableHead>
+        <TableHead class="px-4 py-3.5 text-slate-600 dark:text-slate-400">Order</TableHead>
         <TableHead class="px-4 py-3.5 text-right text-slate-600 dark:text-slate-400">Actions</TableHead>
       </TableRow>
     </TableHeader>
@@ -64,6 +70,22 @@ const allProjects = await getAllAdminProjects();
                 <div class="text-[11px] text-slate-500 dark:text-slate-400 font-mono truncate">/{p.slug}</div>
               </div>
             </div>
+          </TableCell>
+          <TableCell class="px-4 py-3.5 font-mono text-xs text-slate-700 dark:text-slate-300">
+            {p.salePrice || p.price ? (
+              <div class="flex items-baseline gap-1.5">
+                <span class="font-bold text-slate-900 dark:text-white">
+                  ${Number(p.salePrice || p.price).toFixed(2).replace(/\.00$/, "")}
+                </span>
+                {p.salePrice && p.price && Number(p.salePrice) < Number(p.price) && (
+                  <span class="text-[11px] text-slate-400 line-through">
+                    ${Number(p.price).toFixed(2).replace(/\.00$/, "")}
+                  </span>
+                )}
+              </div>
+            ) : (
+              <span class="text-slate-400 dark:text-slate-600">—</span>
+            )}
           </TableCell>
           <TableCell class="px-4 py-3.5 font-mono text-slate-600 dark:text-slate-400">
             {p.version || "—"}

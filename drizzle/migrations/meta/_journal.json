@@ -78,6 +78,13 @@
       "when": 1797157000000,
       "tag": "0010_project_pricing_plans",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797161333013,
+      "tag": "0011_fat_harrier",
+      "breakpoints": true
     }
   ]
 }
