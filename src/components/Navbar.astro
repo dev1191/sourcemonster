@@ -1,5 +1,7 @@
 ---
 import { ThemeToggle } from "@/components/starwind/theme-toggle";
+import logoLight from "../assets/images/source-monster-logo-light.png";
+import logoDark from "../assets/images/source-monster-logo-dark.png";
 
 interface Props {
   dark?: boolean;
@@ -19,12 +21,12 @@ const isProjectsActive = pathname.startsWith("/projects") || pathname.startsWith
       <!-- Brand Logo / Wordmark -->
       <a href="/" class="flex items-center gap-2 group cursor-pointer" title="SourceMonster Home">
         <img
-          src="/assets/images/logo.png"
+          src={logoLight.src}
           alt="Source Monster"
           class="h-7 sm:h-8 w-auto group-hover:scale-105 transition-transform dark:hidden"
         />
         <img
-          src="/assets/images/logo-2.png"
+          src={logoDark.src}
           alt="Source Monster"
           class="h-7 sm:h-8 w-auto group-hover:scale-105 transition-transform hidden dark:block"
         />

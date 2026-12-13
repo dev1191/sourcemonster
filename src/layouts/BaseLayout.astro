@@ -2,6 +2,9 @@
 import "@/styles/starwind.css";
 import { ThemeInitScript } from "@starwind-ui/astro/theme";
 import { getSiteSettings } from "../lib/settings";
+import faviconIco from "../assets/images/favicon.ico";
+import favicon32 from "../assets/images/favicon-32x32.png";
+import appleTouchIcon from "../assets/images/apple-touch-icon-180x180.png";
 
 interface Props {
 	title?: string;
@@ -33,7 +36,9 @@ const ogImage = image
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<link rel="icon" type="image/png" href="/favicon.png" />
+		<link rel="icon" type="image/x-icon" href={faviconIco} />
+		<link rel="icon" type="image/png" sizes="32x32" href={favicon32.src} />
+		<link rel="apple-touch-icon" sizes="180x180" href={appleTouchIcon.src} />
 		<ThemeInitScript defaultTheme={defaultTheme} />
 
 		<meta name="generator" content={Astro.generator} />

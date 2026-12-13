@@ -1,5 +1,7 @@
 ---
 import { getSiteSettings } from "../lib/settings";
+import logoLight from "../assets/images/source-monster-logo-light.png";
+import logoDark from "../assets/images/source-monster-logo-dark.png";
 
 const settings = await getSiteSettings();
 ---
@@ -12,12 +14,12 @@ const settings = await getSiteSettings();
       <div class="md:col-span-5 space-y-4">
         <a href="/" class="inline-block" title="Source Monster Home">
           <img
-            src="/assets/images/logo.png"
+            src={logoLight.src}
             alt={settings.site_name}
             class="h-8 w-auto dark:hidden"
           />
           <img
-            src="/assets/images/logo-2.png"
+            src={logoDark.src}
             alt={settings.site_name}
             class="h-8 w-auto hidden dark:block"
           />
