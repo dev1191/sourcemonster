@@ -1,6 +1,6 @@
 ---
 import { ThemeToggle } from "@/components/starwind/theme-toggle";
-import logoLight from "../assets/images/source-monster-logo-light.png";
+import logoLight from "../assets/images/source-monster-logo-transparent.png";
 import logoDark from "../assets/images/source-monster-logo-dark.png";
 
 interface Props {
@@ -23,12 +23,12 @@ const isProjectsActive = pathname.startsWith("/projects") || pathname.startsWith
         <img
           src={logoLight.src}
           alt="Source Monster"
-          class="h-9 sm:h-10 w-auto group-hover:scale-105 transition-transform dark:hidden"
+          class="h-11 sm:h-12 w-auto group-hover:scale-105 transition-transform dark:hidden"
         />
         <img
           src={logoDark.src}
           alt="Source Monster"
-          class="h-9 sm:h-10 w-auto group-hover:scale-105 transition-transform hidden dark:block"
+          class="h-11 sm:h-12 w-auto group-hover:scale-105 transition-transform hidden dark:block"
         />
       </a>
 
