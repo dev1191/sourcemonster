@@ -183,11 +183,16 @@ export async function getProjectBySlug(
     .where(eq(projectChangeLog.projectId, project.id))
     .orderBy(desc(projectChangeLog.createdAt));
 
-  const pricingPlans = await db
-    .select()
-    .from(projectPricingPlans)
-    .where(eq(projectPricingPlans.projectId, project.id))
-    .orderBy(projectPricingPlans.sortOrder);
+  let pricingPlans: ProjectPricingPlan[] = [];
+  try {
+    pricingPlans = await db
+      .select()
+      .from(projectPricingPlans)
+      .where(eq(projectPricingPlans.projectId, project.id))
+      .orderBy(projectPricingPlans.sortOrder);
+  } catch (err) {
+    console.warn("Could not fetch project_pricing_plans:", err);
+  }
 
   return {
     project,
@@ -268,11 +273,16 @@ export async function getAdminProjectById(id: string): Promise<AdminProjectDetai
     .where(eq(projectChangeLog.projectId, id))
     .orderBy(desc(projectChangeLog.createdAt));
 
-  const pricingPlans = await db
-    .select()
-    .from(projectPricingPlans)
-    .where(eq(projectPricingPlans.projectId, id))
-    .orderBy(projectPricingPlans.sortOrder);
+  let pricingPlans: ProjectPricingPlan[] = [];
+  try {
+    pricingPlans = await db
+      .select()
+      .from(projectPricingPlans)
+      .where(eq(projectPricingPlans.projectId, id))
+      .orderBy(projectPricingPlans.sortOrder);
+  } catch (err) {
+    console.warn("Could not fetch project_pricing_plans:", err);
+  }
 
   return {
     project,
