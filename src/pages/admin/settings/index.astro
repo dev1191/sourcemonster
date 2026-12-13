@@ -1,7 +1,12 @@
 ---
 import AdminLayout from "../../../layouts/AdminLayout.astro";
 import { getSiteSettings, updateSiteSettings } from "../../../lib/settings";
-import { Card, CardHeader, CardTitle, CardContent } from "../../../components/ui/card";
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardContent,
+} from "../../../components/ui/card";
 import { Input } from "../../../components/ui/input";
 import { Textarea } from "../../../components/ui/textarea";
 import { Button, Toast } from "../../../components/ui";
@@ -22,7 +27,10 @@ if (Astro.request.method === "POST") {
       social_github: formData.get("social_github")?.toString().trim(),
       social_linkedin: formData.get("social_linkedin")?.toString().trim(),
       seo_default_title: formData.get("seo_default_title")?.toString().trim(),
-      seo_default_description: formData.get("seo_default_description")?.toString().trim(),
+      seo_default_description: formData
+        .get("seo_default_description")
+        ?.toString()
+        .trim(),
       footer_copyright: formData.get("footer_copyright")?.toString().trim(),
     };
 
@@ -40,8 +48,13 @@ const settings = await getSiteSettings();
 <AdminLayout title="Site Settings | SourceMonster Admin" activeNav="settings">
   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200 dark:border-slate-800">
     <div>
-      <h1 class="text-2xl font-black text-slate-900 dark:text-white tracking-tight">Global Site Settings</h1>
-      <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Configure platform parameters, contact channels, social networks, and SEO defaults.</p>
+      <h1 class="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+        Global Site Settings
+      </h1>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+        Configure platform parameters, contact channels, social networks, and
+        SEO defaults.
+      </p>
     </div>
 
     <!-- Subnav Tabs -->
@@ -243,12 +256,7 @@ const settings = await getSiteSettings();
     </Card>
 
     <div class="flex items-center justify-end gap-3 pt-4">
-      <Button
-        type="submit"
-        variant="primary"
-        size="md"
-        icon="save"
-      >
+      <Button type="submit" variant="primary" size="default" icon="save">
         Save Site Settings
       </Button>
     </div>

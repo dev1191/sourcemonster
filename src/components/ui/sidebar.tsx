@@ -516,9 +516,10 @@ function SidebarMenuButton({
     tooltip?: string | React.ComponentProps<typeof TooltipContent>
   } & VariantProps<typeof sidebarMenuButtonVariants>) {
   const { isMobile, state } = useSidebar()
+  const isLink = Boolean((props as any).href)
   const comp = useRender({
-    defaultTagName: "button",
-    props: mergeProps<"button">(
+    defaultTagName: isLink ? ("a" as any) : "button",
+    props: mergeProps<any>(
       {
         className: cn(sidebarMenuButtonVariants({ variant, size }), className),
       },

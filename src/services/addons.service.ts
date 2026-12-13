@@ -68,7 +68,6 @@ export async function getAllAdminAddons(selectedProductId?: string): Promise<Add
       mediaRecord: media,
     })
     .from(productAddons)
-    .leftJoin(products, eq(productAddons.productId, products.id))
     .leftJoin(products, eq(productAddons.projectId, products.id))
     .leftJoin(media, eq(productAddons.thumbnailMediaId, media.id))
     .orderBy(desc(productAddons.sortOrder), desc(productAddons.createdAt));
@@ -116,7 +115,6 @@ export async function getAddonById(id: string): Promise<AddonDetail | null> {
       mediaRecord: media,
     })
     .from(productAddons)
-    .leftJoin(products, eq(productAddons.productId, products.id))
     .leftJoin(products, eq(productAddons.projectId, products.id))
     .leftJoin(media, eq(productAddons.thumbnailMediaId, media.id))
     .where(eq(productAddons.id, id))

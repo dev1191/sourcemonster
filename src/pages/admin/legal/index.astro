@@ -1,7 +1,12 @@
 ---
 import AdminLayout from "../../../layouts/AdminLayout.astro";
 import { getSiteSettings, updateSiteSettings } from "../../../lib/settings";
-import { Card, CardHeader, CardTitle, CardContent } from "../../../components/ui/card";
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardContent,
+} from "../../../components/ui/card";
 import { Button, Toast, HtmlEditor } from "../../../components/ui";
 
 let successMessage = "";
@@ -16,7 +21,8 @@ if (Astro.request.method === "POST") {
       legal_privacy_html: formData.get("legal_privacy_html")?.toString() ?? "",
       legal_refund_html: formData.get("legal_refund_html")?.toString() ?? "",
       legal_support_html: formData.get("legal_support_html")?.toString() ?? "",
-      legal_maintenance_html: formData.get("legal_maintenance_html")?.toString() ?? "",
+      legal_maintenance_html:
+        formData.get("legal_maintenance_html")?.toString() ?? "",
     });
 
     successMessage = "Legal pages updated successfully!";
@@ -32,12 +38,35 @@ const settings = await getSiteSettings();
 <AdminLayout title="Legal Pages | SourceMonster Admin" activeNav="legal">
   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200 dark:border-slate-800">
     <div>
-      <h1 class="text-2xl font-black text-slate-900 dark:text-white tracking-tight">Legal &amp; Compliance Pages</h1>
+      <h1 class="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+        Legal &amp; Compliance Pages
+      </h1>
       <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
         Manage content for{" "}
-        <a href="/terms" target="_blank" class="text-primary hover:underline font-mono">/terms</a>,{" "}
-        <a href="/privacy" target="_blank" class="text-primary hover:underline font-mono">/privacy</a>, and{" "}
-        <a href="/refund-policy" target="_blank" class="text-primary hover:underline font-mono">/refund-policy</a>.
+        <a
+          href="/terms"
+          target="_blank"
+          class="text-primary hover:underline font-mono"
+        >
+          /terms
+        </a>
+        ,{" "}
+        <a
+          href="/privacy"
+          target="_blank"
+          class="text-primary hover:underline font-mono"
+        >
+          /privacy
+        </a>
+        , and{" "}
+        <a
+          href="/refund-policy"
+          target="_blank"
+          class="text-primary hover:underline font-mono"
+        >
+          /refund-policy
+        </a>
+        .
       </p>
     </div>
   </div>
@@ -45,7 +74,7 @@ const settings = await getSiteSettings();
   <Toast variant="success" message={successMessage} />
   <Toast variant="error" message={errorMessage} />
 
-  <form method="POST" class="my-6 space-y-6 max-w-4xl">
+  <form method="POST" class="my-6 space-y-6 max-w-7xl">
     <Card class="bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800/80 rounded-2xl shadow-sm dark:shadow-xl">
       <CardHeader>
         <CardTitle class="text-xs font-bold text-primary uppercase tracking-wider flex items-center gap-2">
@@ -111,7 +140,7 @@ const settings = await getSiteSettings();
     </Card>
 
     <div class="flex items-center justify-end gap-3 pt-4">
-      <Button type="submit" variant="primary" size="md" icon="save">
+      <Button type="submit" variant="primary" size="default" icon="save">
         Save Legal Pages
       </Button>
     </div>
