@@ -177,17 +177,32 @@ const filterTabs = ["All", ...allTags];
                     <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-primary"></i>
                   </a>
 
-                  {p.codecanyonUrl && (
-                    <a
-                      href={p.codecanyonUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="px-5 py-2.5 bg-primary hover:bg-orange-600 text-white rounded-full text-xs font-semibold shadow-md shadow-primary/25 hover:shadow-primary/40 transition flex items-center gap-2"
-                    >
-                      <i data-lucide="shopping-cart" class="w-3.5 h-3.5"></i>
-                      <span>Get Code</span>
-                    </a>
-                  )}
+                  <div class="flex items-center gap-2.5">
+                    {(p.salePrice || p.price) && (
+                      <div class="flex items-baseline gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 dark:bg-white/[0.06] border border-slate-200 dark:border-white/[0.08] text-xs font-mono">
+                        <span class="font-bold text-slate-900 dark:text-white">
+                          ${Number(p.salePrice || p.price).toFixed(2).replace(/\.00$/, "")}
+                        </span>
+                        {p.salePrice && p.price && Number(p.salePrice) < Number(p.price) && (
+                          <span class="text-[10px] text-slate-400 line-through">
+                            ${Number(p.price).toFixed(2).replace(/\.00$/, "")}
+                          </span>
+                        )}
+                      </div>
+                    )}
+
+                    {p.codecanyonUrl && (
+                      <a
+                        href={p.codecanyonUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="px-5 py-2.5 bg-primary hover:bg-orange-600 text-white rounded-full text-xs font-semibold shadow-md shadow-primary/25 hover:shadow-primary/40 transition flex items-center gap-2"
+                      >
+                        <i data-lucide="shopping-cart" class="w-3.5 h-3.5"></i>
+                        <span>Get Code</span>
+                      </a>
+                    )}
+                  </div>
                 </div>
               </div>
             </article>

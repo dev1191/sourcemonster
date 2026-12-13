@@ -123,6 +123,9 @@ if (Astro.request.method === "POST") {
     const slug = formData.get("slug")?.toString().trim().toLowerCase() || "";
     const shortDescription = formData.get("shortDescription")?.toString().trim() || "";
     const description = formData.get("description")?.toString().trim() || "";
+    const price = formData.get("price")?.toString().trim() || "";
+    const salePrice = formData.get("salePrice")?.toString().trim() || "";
+    const paddlePriceId = formData.get("paddlePriceId")?.toString().trim() || "";
     const codecanyonUrl = formData.get("codecanyonUrl")?.toString().trim() || "";
     const demoUrl = formData.get("demoUrl")?.toString().trim() || "";
     const documentationUrl = formData.get("documentationUrl")?.toString().trim() || "";
@@ -155,6 +158,9 @@ if (Astro.request.method === "POST") {
         slug,
         shortDescription,
         description,
+        price,
+        salePrice,
+        paddlePriceId,
         codecanyonUrl,
         demoUrl,
         documentationUrl,

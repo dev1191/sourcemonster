@@ -8,6 +8,12 @@ export const projects = pgTable("projects", {
   shortDescription: text("short_description").notNull(),
   description: text("description").notNull(),
   thumbnailMediaId: uuid("thumbnail_media_id").references(() => media.id, { onDelete: "set null" }),
+  /** Direct website regular price in USD. */
+  price: numeric("price", { precision: 10, scale: 2 }),
+  /** Optional discounted / sale price in USD (for Paddle checkout). */
+  salePrice: numeric("sale_price", { precision: 10, scale: 2 }),
+  /** Paddle Price ID (e.g. pri_01...) for direct website checkout. */
+  paddlePriceId: varchar("paddle_price_id", { length: 120 }),
   codecanyonUrl: text("codecanyon_url"),
   demoUrl: text("demo_url"),
   documentationUrl: text("documentation_url"),
