@@ -5,6 +5,8 @@ import {
   DEFAULT_TERMS_HTML,
   DEFAULT_PRIVACY_HTML,
   DEFAULT_REFUND_HTML,
+  DEFAULT_SUPPORT_HTML,
+  DEFAULT_MAINTENANCE_HTML,
 } from "../../../scripts/seeders/legal-pages";
 
 export interface SiteSettingsMap {
@@ -21,6 +23,8 @@ export interface SiteSettingsMap {
   legal_terms_html?: string;
   legal_privacy_html?: string;
   legal_refund_html?: string;
+  legal_support_html?: string;
+  legal_maintenance_html?: string;
   backup_email?: string;
   backup_frequency?: string;
   backup_cron_secret?: string;
@@ -42,6 +46,8 @@ export const DEFAULT_SITE_SETTINGS: SiteSettingsMap = {
   legal_terms_html: DEFAULT_TERMS_HTML,
   legal_privacy_html: DEFAULT_PRIVACY_HTML,
   legal_refund_html: DEFAULT_REFUND_HTML,
+  legal_support_html: DEFAULT_SUPPORT_HTML,
+  legal_maintenance_html: DEFAULT_MAINTENANCE_HTML,
   backup_email: "contact@sourcemonster.in",
   backup_frequency: "daily",
   backup_cron_secret: "sm_cron_backup_secret_key",

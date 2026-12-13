@@ -59,10 +59,39 @@ export const DEFAULT_REFUND_HTML = `<h2>1. Digital Products &amp; 14-Day Refund 
 <h2>3. How to Request a Refund</h2>
 <p>All payments and refunds are processed by our Merchant of Record, <strong>Paddle.com</strong>. To request a refund, please email us at <a href="mailto:contact@sourcemonster.in">contact@sourcemonster.in</a> with your order ID and a brief description of the issue, or reach out directly through Paddle's buyer support. Approved refunds are credited back to your original payment method.</p>`;
 
+export const DEFAULT_SUPPORT_HTML = `<h2>1. Scope of Support</h2>
+<p><strong>SourceMonster</strong> provides technical support for all commercial boilerplates, source code products, and custom engineering deliverables. Support covers:</p>
+<ul>
+  <li>Assistance with initial installation, environment setup, and configuration.</li>
+  <li>Bug fixes and resolution of defects in the original, unmodified codebase.</li>
+  <li>Clarification on product features, architecture, and documentation.</li>
+</ul>
+
+<h2>2. What Is Not Covered</h2>
+<p>Standard product support does not include custom feature development, third-party API integrations not included out of the box, or debugging issues introduced by custom modifications to the source code. Custom engineering can be requested separately.</p>
+
+<h2>3. Support Channels &amp; Response Times</h2>
+<p>You can reach our engineering support team via email at <a href="mailto:contact@sourcemonster.in">contact@sourcemonster.in</a>. We aim to respond to all support inquiries within <strong>1–2 business days</strong> (Monday–Friday).</p>`;
+
+export const DEFAULT_MAINTENANCE_HTML = `<h2>1. Ongoing Updates &amp; Security Patches</h2>
+<p><strong>SourceMonster</strong> actively maintains its commercial products and boilerplates to ensure compatibility with modern runtimes, frameworks, and security standards.</p>
+<ul>
+  <li><strong>Security &amp; Bug Fixes:</strong> Critical security patches and bug fixes are released promptly as minor or patch updates.</li>
+  <li><strong>Dependency &amp; Framework Upgrades:</strong> Major framework and dependency updates are rolled out periodically with clear migration notes in the product changelog.</li>
+</ul>
+
+<h2>2. Scheduled Maintenance</h2>
+<p>For hosted demos, licensing APIs, and customer portals, routine infrastructure maintenance is performed during low-traffic windows to minimize disruption. Any planned downtime exceeding 15 minutes is communicated in advance.</p>
+
+<h2>3. End-of-Life &amp; Long-Term Support</h2>
+<p>Older major versions of a product receive critical security patches for at least <strong>6 months</strong> following the release of a newer major version. For dedicated SLA or custom maintenance retainers, contact <a href="mailto:contact@sourcemonster.in">contact@sourcemonster.in</a>.</p>`;
+
 const LEGAL_ENTRIES: Array<{ key: string; value: string }> = [
   { key: "legal_terms_html", value: DEFAULT_TERMS_HTML },
   { key: "legal_privacy_html", value: DEFAULT_PRIVACY_HTML },
   { key: "legal_refund_html", value: DEFAULT_REFUND_HTML },
+  { key: "legal_support_html", value: DEFAULT_SUPPORT_HTML },
+  { key: "legal_maintenance_html", value: DEFAULT_MAINTENANCE_HTML },
 ];
 
 export async function seedLegalPages(options: { force?: boolean } = {}) {

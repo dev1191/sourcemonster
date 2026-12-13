@@ -15,6 +15,8 @@ if (Astro.request.method === "POST") {
       legal_terms_html: formData.get("legal_terms_html")?.toString() ?? "",
       legal_privacy_html: formData.get("legal_privacy_html")?.toString() ?? "",
       legal_refund_html: formData.get("legal_refund_html")?.toString() ?? "",
+      legal_support_html: formData.get("legal_support_html")?.toString() ?? "",
+      legal_maintenance_html: formData.get("legal_maintenance_html")?.toString() ?? "",
     });
 
     successMessage = "Legal pages updated successfully!";
@@ -83,6 +85,26 @@ const settings = await getSiteSettings();
             value={settings.legal_refund_html || ""}
             minHeight="180px"
             placeholder="Leave empty to use default Refund Policy..."
+          />
+        </div>
+
+        <div>
+          <HtmlEditor
+            name="legal_support_html"
+            label="Support Policy (/support-policy)"
+            value={settings.legal_support_html || ""}
+            minHeight="180px"
+            placeholder="Leave empty to use default Support Policy..."
+          />
+        </div>
+
+        <div>
+          <HtmlEditor
+            name="legal_maintenance_html"
+            label="Maintenance Policy (/maintenance-policy)"
+            value={settings.legal_maintenance_html || ""}
+            minHeight="180px"
+            placeholder="Leave empty to use default Maintenance Policy..."
           />
         </div>
       </CardContent>
