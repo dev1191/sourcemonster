@@ -1,8 +1,37 @@
 ---
-import { ThemeToggle as StarwindThemeToggle } from "../starwind/theme-toggle";
-import type { ComponentProps } from "astro/types";
+import { buttonVariants } from "./button";
+import { cn } from "../../lib/utils";
 
-type Props = ComponentProps<typeof StarwindThemeToggle>;
+interface Props {
+  class?: string;
+}
+
+const { class: className = "" } = Astro.props;
 ---
 
-<StarwindThemeToggle {...Astro.props} />
+<button
+  type="button"
+  data-theme-toggle
+  aria-label="Toggle theme"
+  class={cn(
+    buttonVariants({ variant: "ghost", size: "icon" }),
+    "rounded-full cursor-pointer",
+    className
+  )}
+>
+  <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+  <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+</button>
+
+<script>
+  document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const isDark = document.documentElement.classList.toggle("dark");
+      try {
+        localStorage.setItem("theme", isDark ? "dark" : "light");
+      } catch {
+        // Ignore storage errors
+      }
+    });
+  });
+</script>

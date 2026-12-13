@@ -5,9 +5,9 @@ import {
   getAllAdminProjects,
 } from "../../../../services";
 import { Button, Dropzone, Toast } from "../../../../components/ui";
-import { Card, CardHeader, CardTitle, CardContent } from "../../../../components/starwind/card";
-import { Input } from "../../../../components/starwind/input";
-import { Textarea } from "../../../../components/starwind/textarea";
+import { Card, CardHeader, CardTitle, CardContent } from "../../../../components/ui/card";
+import { Input } from "../../../../components/ui/input";
+import { Textarea } from "../../../../components/ui/textarea";
 
 let errorMessage = "";
 const preselectedProductId = Astro.url.searchParams.get("projectId") || Astro.url.searchParams.get("productId") || "";

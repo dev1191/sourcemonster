@@ -1,21 +1,11 @@
-/**
- * Shared utility helpers for SourceMonster.
- */
+export { cn } from "cn"
 
-/**
- * Convert any string into a URL-safe slug.
- *
- * Rules:
- *  - Lowercases the entire string
- *  - Replaces any run of non-alphanumeric characters with a single hyphen
- *  - Strips leading / trailing hyphens
- *
- * @example slugify("MonsterSaaS — Multi-Tenant Boilerplate!") → "monstersaas-multi-tenant-boilerplate"
- */
 export function slugify(text: string): string {
   return text
+    .toString()
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+    .trim()
+    .replace(/\s+/g, "-")
+    .replace(/[^\w-]+/g, "")
+    .replace(/--+/g, "-");
 }
-

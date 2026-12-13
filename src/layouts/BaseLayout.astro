@@ -1,6 +1,5 @@
 ---
-import "@/styles/starwind.css";
-import { ThemeInitScript } from "@starwind-ui/astro/theme";
+import "@/styles/main.css";
 import { getSiteSettings } from "../lib/settings";
 import faviconIco from "../assets/images/favicon.ico";
 import favicon32 from "../assets/images/favicon-32x32.png";
@@ -39,7 +38,18 @@ const ogImage = image
 		<link rel="icon" type="image/x-icon" href={faviconIco} />
 		<link rel="icon" type="image/png" sizes="32x32" href={favicon32.src} />
 		<link rel="apple-touch-icon" sizes="180x180" href={appleTouchIcon.src} />
-		<ThemeInitScript defaultTheme={defaultTheme} />
+		<script is:inline>
+			(function () {
+				try {
+					const t = localStorage.getItem("theme");
+					if (t === "dark" || (!t && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+						document.documentElement.classList.add("dark");
+					} else {
+						document.documentElement.classList.remove("dark");
+					}
+				} catch (e) {}
+			})();
+		</script>
 
 		<meta name="generator" content={Astro.generator} />
 		<title>{title}</title>

@@ -1,9 +1,8 @@
 ---
-import "@/styles/starwind.css";
+import "@/styles/main.css";
 import { Image } from "astro:assets";
 import logoImg from "../../assets/images/source-monster-logo-light.png";
 import logo2Img from "../../assets/images/source-monster-logo-dark.png";
-import { ThemeInitScript } from "@starwind-ui/astro/theme";
 import { eq } from "drizzle-orm";
 import { db } from "../../lib/db";
 import { adminUsers } from "../../lib/db/schema";
@@ -11,8 +10,8 @@ import { verifyPassword } from "../../lib/auth/password";
 import { createAdminSession } from "../../lib/auth/session";
 import { setSessionCookie } from "../../lib/auth/cookies";
 import { Button, Toast, Toaster } from "../../components/ui";
-import { ThemeToggle } from "@/components/starwind/theme-toggle";
-import { Input } from "../../components/starwind/input";
+import ThemeToggle from "@/components/ui/ThemeToggle.astro";
+import { Input } from "../../components/ui/input";
 
 let errorMessage = "";
 const redirectUrl = Astro.url.searchParams.get("redirect") || "/admin";
@@ -70,7 +69,18 @@ if (Astro.request.method === "POST") {
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <title>Admin Login | SourceMonster</title>
-    <ThemeInitScript defaultTheme="dark" />
+    <script is:inline>
+      (function () {
+        try {
+          const t = localStorage.getItem("theme");
+          if (t === "light") {
+            document.documentElement.classList.remove("dark");
+          } else {
+            document.documentElement.classList.add("dark");
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body
     class="h-full flex items-center justify-center p-4 bg-slate-50 dark:bg-[#020617] text-slate-900 dark:text-slate-100 relative overflow-hidden transition-colors duration-200"

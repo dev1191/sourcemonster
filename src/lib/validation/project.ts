@@ -52,3 +52,72 @@ export type ProjectInput = z.infer<typeof projectSchema>;
 export const productSchema = projectSchema;
 export type ProductInput = ProjectInput;
 
+
+export function parseProjectFormData(formData: FormData) {
+  const title = formData.get("title")?.toString().trim() || "";
+  const slug = formData.get("slug")?.toString().trim().toLowerCase() || "";
+  const shortDescription = formData.get("shortDescription")?.toString().trim() || "";
+  const description = formData.get("description")?.toString().trim() || "";
+  const price = formData.get("price")?.toString().trim() || "";
+  const salePrice = formData.get("salePrice")?.toString().trim() || "";
+  const paddlePriceId = formData.get("paddlePriceId")?.toString().trim() || "";
+  const pricingPlans = [0, 1, 2]
+    .map((idx) => {
+      const name = formData.get(`plan_${idx}_name`)?.toString().trim() || "";
+      const planPrice = formData.get(`plan_${idx}_price`)?.toString().trim() || "";
+      if (!name || !planPrice) return null;
+      return {
+        name,
+        subtitle: formData.get(`plan_${idx}_subtitle`)?.toString().trim() || undefined,
+        price: planPrice,
+        salePrice: formData.get(`plan_${idx}_sale_price`)?.toString().trim() || undefined,
+        paddlePriceId: formData.get(`plan_${idx}_paddle_id`)?.toString().trim() || undefined,
+        features: (formData.get(`plan_${idx}_features`)?.toString() || "")
+          .split(/\r?\n/)
+          .map((f) => f.trim())
+          .filter(Boolean),
+        isPopular: formData.get(`plan_${idx}_popular`) === "on",
+      };
+    })
+    .filter((p): p is NonNullable<typeof p> => p !== null);
+
+  const codecanyonUrl = formData.get("codecanyonUrl")?.toString().trim() || "";
+  const demoUrl = formData.get("demoUrl")?.toString().trim() || "";
+  const documentationUrl = formData.get("documentationUrl")?.toString().trim() || "";
+  const version = formData.get("version")?.toString().trim() || "";
+  const status = (formData.get("status")?.toString() || "draft") as "draft" | "published";
+  const isFeatured = formData.get("isFeatured") === "on";
+  const sortOrder = parseInt(formData.get("sortOrder")?.toString() || "0", 10);
+  const seoTitle = formData.get("seoTitle")?.toString().trim() || "";
+  const seoDescription = formData.get("seoDescription")?.toString().trim() || "";
+
+  const rawTech = formData.get("technologies")?.toString() || "";
+  const technologies = rawTech
+    .split(/[,\n]/)
+    .map((t) => t.trim())
+    .filter(Boolean);
+
+  const features = formData.get("features")?.toString().trim() || "";
+
+  return {
+    title,
+    slug,
+    shortDescription,
+    description,
+    price,
+    salePrice,
+    paddlePriceId,
+    pricingPlans,
+    codecanyonUrl,
+    demoUrl,
+    documentationUrl,
+    version,
+    technologies,
+    features,
+    status,
+    isFeatured,
+    sortOrder,
+    seoTitle,
+    seoDescription,
+  };
+}

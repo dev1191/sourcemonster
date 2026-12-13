@@ -1,15 +1,6 @@
 ---
-import {
-  Dialog,
-  DialogTrigger,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-  DialogClose,
-} from "../starwind/dialog";
 import Button from "./Button.astro";
+import { cn } from "../../lib/utils";
 
 interface Props {
   title?: string;
@@ -20,14 +11,12 @@ interface Props {
   confirmIcon?: string;
   icon?: string;
 
-  // Form handling
   formAction?: string;
   formMethod?: "POST" | "GET";
 
-  // Optional trigger props if trigger slot is not provided
   triggerText?: string;
   triggerVariant?: "primary" | "secondary" | "danger" | "ghost" | "outline";
-  triggerSize?: "xs" | "sm" | "md" | "lg" | "icon" | "icon-sm";
+  triggerSize?: "default" | "sm" | "lg" | "icon";
   triggerIcon?: string;
   triggerClass?: string;
   triggerTitle?: string;
@@ -58,10 +47,11 @@ const {
 
 const hasCustomTrigger = Astro.slots.has("trigger");
 const hasFormFields = Astro.slots.has("form-fields");
+const dialogId = `confirm-dialog-${Math.random().toString(36).slice(2, 9)}`;
 ---
 
-<Dialog class={className}>
-  <DialogTrigger asChild class="inline-block cursor-pointer">
+<div class={className} data-confirm-dialog-wrapper>
+  <span data-dialog-open={dialogId} class="inline-block">
     {hasCustomTrigger ? (
       <slot name="trigger" />
     ) : (
@@ -76,88 +66,67 @@ const hasFormFields = Astro.slots.has("form-fields");
         {triggerText}
       </Button>
     )}
-  </DialogTrigger>
+  </span>
 
-  <DialogContent
-    class:list={[
-      "max-w-md w-full bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl text-left",
-      contentClass,
-    ]}
+  <dialog
+    id={dialogId}
+    class={cn(
+      "m-auto w-full max-w-md rounded-xl border border-slate-200 dark:border-slate-800 bg-background text-foreground p-6 shadow-2xl backdrop:bg-slate-950/60 backdrop:backdrop-blur-xs",
+      contentClass
+    )}
   >
-    <DialogHeader class="space-y-3">
-      <div class="flex items-start gap-3.5">
-        {icon && (
-          <div
-            class:list={[
-              "w-10 h-10 rounded-xl flex items-center justify-center shrink-0 mt-0.5",
-              confirmVariant === "destructive"
-                ? "bg-rose-500/10 text-rose-400 border border-rose-500/20"
-                : "bg-primary/10 text-primary border border-primary/20",
-            ]}
-          >
-            <i data-lucide={icon} class="w-5 h-5"></i>
-          </div>
+    <div class="flex items-start gap-3">
+      <div
+        class={cn(
+          "w-10 h-10 rounded-full flex items-center justify-center shrink-0",
+          confirmVariant === "destructive"
+            ? "bg-rose-500/10 text-rose-500"
+            : "bg-primary/10 text-primary"
         )}
-        <div class="min-w-0 flex-1">
-          <DialogTitle class="text-base sm:text-lg font-bold text-white tracking-tight">
-            {title}
-          </DialogTitle>
-          {description && (
-            <DialogDescription class="text-xs sm:text-sm text-slate-400 leading-relaxed mt-1">
-              {description}
-            </DialogDescription>
-          )}
-        </div>
+      >
+        <i data-lucide={icon} class="w-5 h-5"></i>
       </div>
-    </DialogHeader>
+      <div class="space-y-1.5">
+        <h3 class="text-base font-bold text-slate-900 dark:text-white leading-none">
+          {title}
+        </h3>
+        <p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+          {description}
+        </p>
+      </div>
+    </div>
 
-    <slot />
+    <div class="mt-6 flex items-center justify-end gap-2.5">
+      <Button type="button" variant="outline" size="sm" data-dialog-close={dialogId}>
+        {cancelText}
+      </Button>
 
-    <DialogFooter class="mt-6 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 pt-4 border-t border-slate-800/80">
-      <DialogClose asChild>
-        <button
-          type="button"
-          class="w-full sm:w-auto px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800/80 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-700/60 transition cursor-pointer"
-        >
-          {cancelText}
-        </button>
-      </DialogClose>
+      <form action={formAction} method={formMethod} class="inline-block">
+        {hasFormFields && <slot name="form-fields" />}
+        <Button type="submit" variant={confirmVariant} size="sm" icon={confirmIcon}>
+          {confirmText}
+        </Button>
+      </form>
+    </div>
+  </dialog>
+</div>
 
-      {formAction !== undefined || hasFormFields ? (
-        <form method={formMethod} action={formAction} class="inline m-0 w-full sm:w-auto">
-          <slot name="form-fields" />
-          <button
-            type="submit"
-            class:list={[
-              "w-full sm:w-auto px-4 py-2 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-2 transition shadow-md cursor-pointer",
-              confirmVariant === "destructive"
-                ? "bg-rose-600 hover:bg-rose-500 text-white shadow-rose-600/20"
-                : confirmVariant === "primary"
-                ? "bg-primary hover:bg-primary/90 text-white shadow-primary/20"
-                : "bg-slate-700 hover:bg-slate-600 text-white",
-            ]}
-          >
-            {confirmIcon && <i data-lucide={confirmIcon} class="w-4 h-4"></i>}
-            <span>{confirmText}</span>
-          </button>
-        </form>
-      ) : (
-        <button
-          type="submit"
-          class:list={[
-            "w-full sm:w-auto px-4 py-2 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-2 transition shadow-md cursor-pointer",
-            confirmVariant === "destructive"
-              ? "bg-rose-600 hover:bg-rose-500 text-white shadow-rose-600/20"
-              : confirmVariant === "primary"
-              ? "bg-primary hover:bg-primary/90 text-white shadow-primary/20"
-              : "bg-slate-700 hover:bg-slate-600 text-white",
-          ]}
-        >
-          {confirmIcon && <i data-lucide={confirmIcon} class="w-4 h-4"></i>}
-          <span>{confirmText}</span>
-        </button>
-      )}
-    </DialogFooter>
-  </DialogContent>
-</Dialog>
+<script>
+  document.querySelectorAll("[data-dialog-open]").forEach((trigger) => {
+    trigger.addEventListener("click", () => {
+      const id = trigger.getAttribute("data-dialog-open");
+      if (!id) return;
+      const dialog = document.getElementById(id) as HTMLDialogElement | null;
+      dialog?.showModal();
+    });
+  });
 
+  document.querySelectorAll("[data-dialog-close]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const id = btn.getAttribute("data-dialog-close");
+      if (!id) return;
+      const dialog = document.getElementById(id) as HTMLDialogElement | null;
+      dialog?.close();
+    });
+  });
+</script>

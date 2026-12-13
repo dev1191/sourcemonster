@@ -8,8 +8,8 @@ export { default as ConfirmDialog } from "./ConfirmDialog.astro";
 export { default as HtmlEditor } from "./HtmlEditor.astro";
 export { default as DatePicker } from "./DatePicker.astro";
 export { default as InputLabel } from "./InputLabel.astro";
-export { default as ThemeToggle } from "../starwind/theme-toggle/ThemeToggle.astro";
-export { Toaster, toast } from "../starwind/toast";
+export { default as ThemeToggle } from "../ui/ThemeToggle.astro";
+export { Toaster, toast } from "../ui/toast";
 
 // Starwind Dialog primitives
 export {
@@ -21,7 +21,7 @@ export {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "../starwind/dialog";
+} from "../ui/dialog";
 
 // Direct Starwind primitives
 export {
@@ -33,9 +33,9 @@ export {
   TableHead,
   TableHeader,
   TableRow,
-} from "../starwind/table";
-export { default as StarwindButton } from "../starwind/button/Button.astro";
-export { default as StarwindThemeToggle } from "../starwind/theme-toggle/ThemeToggle.astro";
+} from "../ui/table";
+export { default as StarwindButton } from "../ui/Button.astro";
+export { default as StarwindThemeToggle } from "../ui/ThemeToggle.astro";
 export {
   Card as StarwindCard,
   CardHeader,
@@ -44,15 +44,9 @@ export {
   CardContent,
   CardFooter,
   CardAction,
-} from "../starwind/card";
-export {
-  Dropzone as StarwindDropzone,
-  DropzoneFilesList,
-  DropzoneLoadingIndicator,
-  DropzoneUploadIndicator,
-} from "../starwind/dropzone";
+} from "../ui/card";
 
-// Starwind Pagination primitives
+// Pagination primitives
 export {
   Pagination,
   PaginationContent,
@@ -61,4 +55,4 @@ export {
   PaginationLink,
   PaginationNext,
   PaginationPrevious,
-} from "../starwind/pagination";
+} from "../ui/pagination";

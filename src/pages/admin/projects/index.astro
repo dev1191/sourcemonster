@@ -1,6 +1,6 @@
 ---
 import AdminLayout from "../../../layouts/AdminLayout.astro";
-import { getAllAdminProjects } from "../../../services";
+import { getAllAdminProjects, getAllProjectPricingPlans, syncProjectPricingPlans } from "../../../services";
 import {
   Button,
   Table,
@@ -9,10 +9,52 @@ import {
   TableHead,
   TableRow,
   TableCell,
+  Toast,
 } from "../../../components/ui";
-import { Badge } from "../../../components/starwind/badge";
+import { Badge } from "../../../components/ui/badge";
+
+let successMessage = Astro.url.searchParams.has("pricing_saved")
+  ? "Pricing plans updated successfully!"
+  : "";
+let errorMessage = "";
+
+if (Astro.request.method === "POST") {
+  try {
+    const formData = await Astro.request.formData();
+    if (formData.get("_action")?.toString() === "save_pricing_plans") {
+      const projectId = formData.get("projectId")?.toString().trim() || "";
+      if (projectId) {
+        const pricingPlans = [0, 1, 2]
+          .map((idx) => {
+            const name = formData.get(`plan_${idx}_name`)?.toString().trim() || "";
+            const price = formData.get(`plan_${idx}_price`)?.toString().trim() || "";
+            if (!name || !price) return null;
+            return {
+              name,
+              subtitle: formData.get(`plan_${idx}_subtitle`)?.toString().trim() || undefined,
+              price,
+              salePrice: formData.get(`plan_${idx}_sale_price`)?.toString().trim() || undefined,
+              paddlePriceId: formData.get(`plan_${idx}_paddle_id`)?.toString().trim() || undefined,
+              features: (formData.get(`plan_${idx}_features`)?.toString() || "")
+                .split(/\r?\n/)
+                .map((f) => f.trim())
+                .filter(Boolean),
+              isPopular: formData.get(`plan_${idx}_popular`) === "on",
+            };
+          })
+          .filter((p): p is NonNullable<typeof p> => p !== null);
+
+        await syncProjectPricingPlans(projectId, pricingPlans);
+        return Astro.redirect("/admin/projects?pricing_saved=1");
+      }
+    }
+  } catch (err: any) {
+    errorMessage = err?.message || "Failed to save pricing plans.";
+  }
+}
 
 const allProjects = await getAllAdminProjects();
+const pricingPlansMap = await getAllProjectPricingPlans();
 ---
 
 <AdminLayout title="Projects | SourceMonster Admin" activeNav="projects">
@@ -33,6 +75,9 @@ const allProjects = await getAllAdminProjects();
     </div>
   </div>
 
+  <Toast variant="success" message={successMessage} />
+  <Toast variant="error" message={errorMessage} />
+
   <Table
     isEmpty={allProjects.length === 0}
     emptyIcon="folder-kanban"
@@ -42,21 +87,57 @@ const allProjects = await getAllAdminProjects();
     searchPlaceholder="Search projects by title, slug, version..."
     containerClass="my-6"
   >
-    <TableHeader class="bg-slate-50 dark:bg-slate-950/80 text-xs font-semibold text-slate-600 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
-      <TableRow class="border-b border-slate-200 dark:border-slate-800 hover:bg-transparent">
-        <TableHead class="px-4 py-3.5 text-slate-600 dark:text-slate-400">Project</TableHead>
-        <TableHead class="px-4 py-3.5 text-slate-600 dark:text-slate-400">Price</TableHead>
-        <TableHead class="px-4 py-3.5 text-slate-600 dark:text-slate-400">Version</TableHead>
-        <TableHead class="px-4 py-3.5 text-slate-600 dark:text-slate-400">Status</TableHead>
-        <TableHead class="px-4 py-3.5 text-slate-600 dark:text-slate-400">Featured</TableHead>
-        <TableHead class="px-4 py-3.5 text-slate-600 dark:text-slate-400">Order</TableHead>
-        <TableHead class="px-4 py-3.5 text-right text-slate-600 dark:text-slate-400">Actions</TableHead>
+    <Toast variant="success" message={successMessage} />
+  <Toast variant="error" message={errorMessage} />
+
+  <TableHeader class="bg-slate-50 dark:bg-slate-950/80 text-xs font-semibold text-slate-600 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+      <Toast variant="success" message={successMessage} />
+  <Toast variant="error" message={errorMessage} />
+
+  <TableRow class="border-b border-slate-200 dark:border-slate-800 hover:bg-transparent">
+        <Toast variant="success" message={successMessage} />
+  <Toast variant="error" message={errorMessage} />
+
+  <TableHead class="px-4 py-3.5 text-slate-600 dark:text-slate-400">Project</TableHead>
+        <Toast variant="success" message={successMessage} />
+  <Toast variant="error" message={errorMessage} />
+
+  <TableHead class="px-4 py-3.5 text-slate-600 dark:text-slate-400">Price</TableHead>
+        <Toast variant="success" message={successMessage} />
+  <Toast variant="error" message={errorMessage} />
+
+  <TableHead class="px-4 py-3.5 text-slate-600 dark:text-slate-400">Version</TableHead>
+        <Toast variant="success" message={successMessage} />
+  <Toast variant="error" message={errorMessage} />
+
+  <TableHead class="px-4 py-3.5 text-slate-600 dark:text-slate-400">Status</TableHead>
+        <Toast variant="success" message={successMessage} />
+  <Toast variant="error" message={errorMessage} />
+
+  <TableHead class="px-4 py-3.5 text-slate-600 dark:text-slate-400">Featured</TableHead>
+        <Toast variant="success" message={successMessage} />
+  <Toast variant="error" message={errorMessage} />
+
+  <TableHead class="px-4 py-3.5 text-slate-600 dark:text-slate-400">Order</TableHead>
+        <Toast variant="success" message={successMessage} />
+  <Toast variant="error" message={errorMessage} />
+
+  <TableHead class="px-4 py-3.5 text-right text-slate-600 dark:text-slate-400">Actions</TableHead>
       </TableRow>
     </TableHeader>
-    <TableBody class="divide-y divide-slate-200 dark:divide-slate-800/60">
+    <Toast variant="success" message={successMessage} />
+  <Toast variant="error" message={errorMessage} />
+
+  <TableBody class="divide-y divide-slate-200 dark:divide-slate-800/60">
       {allProjects.map((p) => (
-        <TableRow class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition border-b border-slate-200 dark:border-slate-800/60">
-          <TableCell class="px-4 py-3.5">
+        <Toast variant="success" message={successMessage} />
+  <Toast variant="error" message={errorMessage} />
+
+  <TableRow class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition border-b border-slate-200 dark:border-slate-800/60">
+          <Toast variant="success" message={successMessage} />
+  <Toast variant="error" message={errorMessage} />
+
+  <TableCell class="px-4 py-3.5">
             <div class="flex items-center gap-3">
               {p.thumbnailUrl ? (
                 <img src={p.thumbnailUrl} alt={p.title} class="w-10 h-10 rounded-lg object-cover bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700/60 shrink-0" />
@@ -71,7 +152,10 @@ const allProjects = await getAllAdminProjects();
               </div>
             </div>
           </TableCell>
-          <TableCell class="px-4 py-3.5 font-mono text-xs text-slate-700 dark:text-slate-300">
+          <Toast variant="success" message={successMessage} />
+  <Toast variant="error" message={errorMessage} />
+
+  <TableCell class="px-4 py-3.5 font-mono text-xs text-slate-700 dark:text-slate-300">
             {p.salePrice || p.price ? (
               <div class="flex items-baseline gap-1.5">
                 <span class="font-bold text-slate-900 dark:text-white">
@@ -87,25 +171,40 @@ const allProjects = await getAllAdminProjects();
               <span class="text-slate-400 dark:text-slate-600">—</span>
             )}
           </TableCell>
-          <TableCell class="px-4 py-3.5 font-mono text-slate-600 dark:text-slate-400">
+          <Toast variant="success" message={successMessage} />
+  <Toast variant="error" message={errorMessage} />
+
+  <TableCell class="px-4 py-3.5 font-mono text-slate-600 dark:text-slate-400">
             {p.version || "—"}
           </TableCell>
-          <TableCell class="px-4 py-3.5">
+          <Toast variant="success" message={successMessage} />
+  <Toast variant="error" message={errorMessage} />
+
+  <TableCell class="px-4 py-3.5">
             <Badge variant={p.status === "published" ? "success" : "secondary"} size="sm">
               {p.status}
             </Badge>
           </TableCell>
-          <TableCell class="px-4 py-3.5">
+          <Toast variant="success" message={successMessage} />
+  <Toast variant="error" message={errorMessage} />
+
+  <TableCell class="px-4 py-3.5">
             {p.isFeatured ? (
               <Badge variant="warning" size="sm">Featured</Badge>
             ) : (
               <span class="text-slate-400 dark:text-slate-600">—</span>
             )}
           </TableCell>
-          <TableCell class="px-4 py-3.5 font-mono text-slate-700 dark:text-slate-300">
+          <Toast variant="success" message={successMessage} />
+  <Toast variant="error" message={errorMessage} />
+
+  <TableCell class="px-4 py-3.5 font-mono text-slate-700 dark:text-slate-300">
             {p.sortOrder}
           </TableCell>
-          <TableCell class="px-4 py-3.5 text-right">
+          <Toast variant="success" message={successMessage} />
+  <Toast variant="error" message={errorMessage} />
+
+  <TableCell class="px-4 py-3.5 text-right">
             <div class="flex items-center justify-end gap-2">
               {p.status === "published" && (
                 <a
@@ -117,6 +216,18 @@ const allProjects = await getAllAdminProjects();
                   <i data-lucide="external-link" class="w-4 h-4"></i>
                 </a>
               )}
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                icon="tag"
+                data-open-pricing-drawer
+                data-project-id={p.id}
+                data-project-title={p.title}
+                data-pricing-plans={JSON.stringify(pricingPlansMap[p.id] || [])}
+              >
+                Pricing
+              </Button>
               <Button
                 href={`/admin/projects/${p.id}/edit`}
                 variant="secondary"
@@ -131,6 +242,181 @@ const allProjects = await getAllAdminProjects();
       ))}
     </TableBody>
   </Table>
+
+  <!-- Slide-Over Pricing Plans Drawer -->
+  <div id="pricing-drawer-backdrop" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs">
+    <div
+      id="pricing-drawer-panel"
+      class="fixed inset-y-0 right-0 w-full max-w-2xl bg-white dark:bg-[#0c101d] border-l border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col"
+    >
+      <div class="px-6 py-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-black text-slate-900 dark:text-white tracking-tight">
+            3-Tier Pricing Plans
+          </h2>
+          <p id="pricing-drawer-subtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5"></p>
+        </div>
+        <button
+          type="button"
+          id="close-pricing-drawer-btn"
+          class="p-2 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+          aria-label="Close drawer"
+        >
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form method="POST" id="pricing-drawer-form" class="flex-1 overflow-y-auto p-6 space-y-5">
+        <input type="hidden" name="_action" value="save_pricing_plans" />
+        <input type="hidden" name="projectId" id="pricing-drawer-project-id" value="" />
+
+        {[0, 1, 2].map((idx) => (
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono font-bold text-primary">Tier #{idx + 1}</span>
+              <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-400 cursor-pointer">
+                <input
+                  type="checkbox"
+                  name={`plan_${idx}_popular`}
+                  id={`drawer-plan-${idx}-popular`}
+                  class="rounded border-slate-300 dark:border-slate-700 text-primary focus:ring-primary"
+                />
+                <span>Most Popular</span>
+              </label>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Plan Name</label>
+                <input
+                  type="text"
+                  name={`plan_${idx}_name`}
+                  id={`drawer-plan-${idx}-name`}
+                  placeholder="e.g. Quick Launch"
+                  class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs"
+                />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Subtitle</label>
+                <input
+                  type="text"
+                  name={`plan_${idx}_subtitle`}
+                  id={`drawer-plan-${idx}-subtitle`}
+                  placeholder="e.g. For solo founders"
+                  class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs"
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Regular Price ($)</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  name={`plan_${idx}_price`}
+                  id={`drawer-plan-${idx}-price`}
+                  placeholder="199"
+                  class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white font-mono text-xs"
+                />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Sale Price ($)</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  name={`plan_${idx}_sale_price`}
+                  id={`drawer-plan-${idx}-sale-price`}
+                  placeholder="149"
+                  class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white font-mono text-xs"
+                />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Paddle Price ID</label>
+                <input
+                  type="text"
+                  name={`plan_${idx}_paddle_id`}
+                  id={`drawer-plan-${idx}-paddle-id`}
+                  placeholder="pri_01..."
+                  class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white font-mono text-xs"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Features (one per line)</label>
+              <textarea
+                name={`plan_${idx}_features`}
+                id={`drawer-plan-${idx}-features`}
+                rows={3}
+                placeholder={"Full source code\nServer setup"}
+                class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs"
+              ></textarea>
+            </div>
+          </div>
+        ))}
+      </form>
+
+      <div class="px-6 py-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-3 bg-slate-50 dark:bg-slate-950/60">
+        <Button type="button" variant="secondary" size="sm" id="cancel-pricing-drawer-btn">
+          Cancel
+        </Button>
+        <Button type="submit" form="pricing-drawer-form" variant="primary" size="sm" icon="save">
+          Save Pricing Plans
+        </Button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const backdrop = document.getElementById("pricing-drawer-backdrop");
+    const subtitleEl = document.getElementById("pricing-drawer-subtitle");
+    const projectIdInput = document.getElementById("pricing-drawer-project-id") as HTMLInputElement | null;
+    const closeBtn = document.getElementById("close-pricing-drawer-btn");
+    const cancelBtn = document.getElementById("cancel-pricing-drawer-btn");
+
+    function closeDrawer() {
+      backdrop?.classList.add("hidden");
+    }
+
+    closeBtn?.addEventListener("click", closeDrawer);
+    cancelBtn?.addEventListener("click", closeDrawer);
+    backdrop?.addEventListener("click", (e) => {
+      if (e.target === backdrop) closeDrawer();
+    });
+
+    document.querySelectorAll("[data-open-pricing-drawer]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const projectId = btn.getAttribute("data-project-id") || "";
+        const projectTitle = btn.getAttribute("data-project-title") || "";
+        const rawPlans = btn.getAttribute("data-pricing-plans") || "[]";
+        let plans: any[] = [];
+        try {
+          plans = JSON.parse(rawPlans);
+        } catch {
+          plans = [];
+        }
+
+        if (projectIdInput) projectIdInput.value = projectId;
+        if (subtitleEl) subtitleEl.textContent = projectTitle;
+
+        for (let idx = 0; idx < 3; idx++) {
+          const plan = plans[idx] || {};
+          (document.getElementById(`drawer-plan-${idx}-name`) as HTMLInputElement).value = plan.name || "";
+          (document.getElementById(`drawer-plan-${idx}-subtitle`) as HTMLInputElement).value = plan.subtitle || "";
+          (document.getElementById(`drawer-plan-${idx}-price`) as HTMLInputElement).value = plan.price || "";
+          (document.getElementById(`drawer-plan-${idx}-sale-price`) as HTMLInputElement).value = plan.salePrice || "";
+          (document.getElementById(`drawer-plan-${idx}-paddle-id`) as HTMLInputElement).value = plan.paddlePriceId || "";
+          (document.getElementById(`drawer-plan-${idx}-features`) as HTMLTextAreaElement).value = Array.isArray(plan.features) ? plan.features.join("\n") : "";
+          (document.getElementById(`drawer-plan-${idx}-popular`) as HTMLInputElement).checked = Boolean(plan.isPopular);
+        }
+
+        backdrop?.classList.remove("hidden");
+      });
+    });
+  </script>
 </AdminLayout>
 
                 size="xs"
@@ -144,4 +430,179 @@ const allProjects = await getAllAdminProjects();
       ))}
     </TableBody>
   </Table>
+
+  <!-- Slide-Over Pricing Plans Drawer -->
+  <div id="pricing-drawer-backdrop" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs">
+    <div
+      id="pricing-drawer-panel"
+      class="fixed inset-y-0 right-0 w-full max-w-2xl bg-white dark:bg-[#0c101d] border-l border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col"
+    >
+      <div class="px-6 py-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-black text-slate-900 dark:text-white tracking-tight">
+            3-Tier Pricing Plans
+          </h2>
+          <p id="pricing-drawer-subtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5"></p>
+        </div>
+        <button
+          type="button"
+          id="close-pricing-drawer-btn"
+          class="p-2 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+          aria-label="Close drawer"
+        >
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form method="POST" id="pricing-drawer-form" class="flex-1 overflow-y-auto p-6 space-y-5">
+        <input type="hidden" name="_action" value="save_pricing_plans" />
+        <input type="hidden" name="projectId" id="pricing-drawer-project-id" value="" />
+
+        {[0, 1, 2].map((idx) => (
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono font-bold text-primary">Tier #{idx + 1}</span>
+              <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-400 cursor-pointer">
+                <input
+                  type="checkbox"
+                  name={`plan_${idx}_popular`}
+                  id={`drawer-plan-${idx}-popular`}
+                  class="rounded border-slate-300 dark:border-slate-700 text-primary focus:ring-primary"
+                />
+                <span>Most Popular</span>
+              </label>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Plan Name</label>
+                <input
+                  type="text"
+                  name={`plan_${idx}_name`}
+                  id={`drawer-plan-${idx}-name`}
+                  placeholder="e.g. Quick Launch"
+                  class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs"
+                />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Subtitle</label>
+                <input
+                  type="text"
+                  name={`plan_${idx}_subtitle`}
+                  id={`drawer-plan-${idx}-subtitle`}
+                  placeholder="e.g. For solo founders"
+                  class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs"
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Regular Price ($)</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  name={`plan_${idx}_price`}
+                  id={`drawer-plan-${idx}-price`}
+                  placeholder="199"
+                  class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white font-mono text-xs"
+                />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Sale Price ($)</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  name={`plan_${idx}_sale_price`}
+                  id={`drawer-plan-${idx}-sale-price`}
+                  placeholder="149"
+                  class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white font-mono text-xs"
+                />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Paddle Price ID</label>
+                <input
+                  type="text"
+                  name={`plan_${idx}_paddle_id`}
+                  id={`drawer-plan-${idx}-paddle-id`}
+                  placeholder="pri_01..."
+                  class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white font-mono text-xs"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Features (one per line)</label>
+              <textarea
+                name={`plan_${idx}_features`}
+                id={`drawer-plan-${idx}-features`}
+                rows={3}
+                placeholder={"Full source code\nServer setup"}
+                class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs"
+              ></textarea>
+            </div>
+          </div>
+        ))}
+      </form>
+
+      <div class="px-6 py-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-3 bg-slate-50 dark:bg-slate-950/60">
+        <Button type="button" variant="secondary" size="sm" id="cancel-pricing-drawer-btn">
+          Cancel
+        </Button>
+        <Button type="submit" form="pricing-drawer-form" variant="primary" size="sm" icon="save">
+          Save Pricing Plans
+        </Button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const backdrop = document.getElementById("pricing-drawer-backdrop");
+    const subtitleEl = document.getElementById("pricing-drawer-subtitle");
+    const projectIdInput = document.getElementById("pricing-drawer-project-id") as HTMLInputElement | null;
+    const closeBtn = document.getElementById("close-pricing-drawer-btn");
+    const cancelBtn = document.getElementById("cancel-pricing-drawer-btn");
+
+    function closeDrawer() {
+      backdrop?.classList.add("hidden");
+    }
+
+    closeBtn?.addEventListener("click", closeDrawer);
+    cancelBtn?.addEventListener("click", closeDrawer);
+    backdrop?.addEventListener("click", (e) => {
+      if (e.target === backdrop) closeDrawer();
+    });
+
+    document.querySelectorAll("[data-open-pricing-drawer]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const projectId = btn.getAttribute("data-project-id") || "";
+        const projectTitle = btn.getAttribute("data-project-title") || "";
+        const rawPlans = btn.getAttribute("data-pricing-plans") || "[]";
+        let plans: any[] = [];
+        try {
+          plans = JSON.parse(rawPlans);
+        } catch {
+          plans = [];
+        }
+
+        if (projectIdInput) projectIdInput.value = projectId;
+        if (subtitleEl) subtitleEl.textContent = projectTitle;
+
+        for (let idx = 0; idx < 3; idx++) {
+          const plan = plans[idx] || {};
+          (document.getElementById(`drawer-plan-${idx}-name`) as HTMLInputElement).value = plan.name || "";
+          (document.getElementById(`drawer-plan-${idx}-subtitle`) as HTMLInputElement).value = plan.subtitle || "";
+          (document.getElementById(`drawer-plan-${idx}-price`) as HTMLInputElement).value = plan.price || "";
+          (document.getElementById(`drawer-plan-${idx}-sale-price`) as HTMLInputElement).value = plan.salePrice || "";
+          (document.getElementById(`drawer-plan-${idx}-paddle-id`) as HTMLInputElement).value = plan.paddlePriceId || "";
+          (document.getElementById(`drawer-plan-${idx}-features`) as HTMLTextAreaElement).value = Array.isArray(plan.features) ? plan.features.join("\n") : "";
+          (document.getElementById(`drawer-plan-${idx}-popular`) as HTMLInputElement).checked = Boolean(plan.isPopular);
+        }
+
+        backdrop?.classList.remove("hidden");
+      });
+    });
+  </script>
 </AdminLayout>

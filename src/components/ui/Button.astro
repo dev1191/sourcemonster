@@ -1,19 +1,25 @@
 ---
-import StarwindButton from "../starwind/button/Button.astro";
-import Spinner from "../starwind/spinner/Spinner.astro";
-import type { ComponentProps } from "astro/types";
+import { buttonVariants } from "./button";
+import { cn } from "../../lib/utils";
+import type { HTMLAttributes } from "astro/types";
 
-type StarwindButtonProps = ComponentProps<typeof StarwindButton>;
-
-interface Props extends Omit<StarwindButtonProps, "variant"> {
-  variant?: StarwindButtonProps["variant"] | "danger";
+interface Props extends HTMLAttributes<"button"> {
+  href?: string;
+  target?: string;
+  rel?: string;
+  variant?: "default" | "primary" | "secondary" | "destructive" | "danger" | "outline" | "ghost" | "link";
+  size?: "default" | "sm" | "lg" | "icon";
   icon?: string;
   iconPosition?: "left" | "right";
   loading?: boolean;
+  disabled?: boolean;
+  class?: string;
 }
 
 const {
+  href,
   variant = "default",
+  size = "default",
   icon,
   iconPosition = "left",
   loading = false,
@@ -22,28 +28,46 @@ const {
   ...rest
 } = Astro.props;
 
-// Map "danger" alias to Starwind's "error" variant
-const resolvedVariant = variant === "danger" ? "error" : variant;
+const mappedVariant =
+  variant === "primary"
+    ? "default"
+    : variant === "danger"
+      ? "destructive"
+      : variant;
+
+const classes = cn(
+  buttonVariants({ variant: mappedVariant, size }),
+  "cursor-pointer",
+  className
+);
 ---
 
-<StarwindButton
-  variant={resolvedVariant}
-  disabled={disabled || loading}
-  class={className}
-  {...rest}
->
-  {loading && iconPosition !== "right" ? (
-    <Spinner class="-ml-0.5 mr-1.5 shrink-0" />
-  ) : (
-    !loading && icon && iconPosition === "left" && <i data-lucide={icon} class="shrink-0"></i>
-  )}
+{href ? (
+  <a href={href} class={classes} {...(rest as any)}>
+    {icon && iconPosition === "left" && <i data-lucide={icon} class="w-4 h-4 shrink-0"></i>}
+    <slot />
+    {icon && iconPosition === "right" && <i data-lucide={icon} class="w-4 h-4 shrink-0"></i>}
+  </a>
+) : (
+  <button disabled={disabled || loading} class={classes} {...rest}>
+    {loading && iconPosition !== "right" ? (
+      <svg class="animate-spin -ml-0.5 mr-1.5 h-4 w-4 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+      </svg>
+    ) : (
+      !loading && icon && iconPosition === "left" && <i data-lucide={icon} class="w-4 h-4 shrink-0"></i>
+    )}
 
-  <slot />
+    <slot />
 
-  {loading && iconPosition === "right" ? (
-    <Spinner class="-mr-0.5 ml-1.5 shrink-0" />
-  ) : (
-    !loading && icon && iconPosition === "right" && <i data-lucide={icon} class="shrink-0"></i>
-  )}
-</StarwindButton>
-
+    {loading && iconPosition === "right" ? (
+      <svg class="animate-spin -mr-0.5 ml-1.5 h-4 w-4 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+      </svg>
+    ) : (
+      !loading && icon && iconPosition === "right" && <i data-lucide={icon} class="w-4 h-4 shrink-0"></i>
+    )}
+  </button>
+)}

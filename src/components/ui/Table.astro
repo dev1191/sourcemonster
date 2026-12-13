@@ -1,6 +1,6 @@
 ---
 import type { HTMLAttributes } from "astro/types";
-import { Table as StarwindTable } from "../starwind/table";
+import { Table as StarwindTable } from "./table";
 import {
   Pagination,
   PaginationContent,
@@ -9,7 +9,7 @@ import {
   PaginationNext,
   PaginationPrevious,
   PaginationEllipsis,
-} from "../starwind/pagination";
+} from "./pagination";
 
 export interface TableFilterItem {
   label: string;

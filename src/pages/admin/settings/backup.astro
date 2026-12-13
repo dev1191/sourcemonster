@@ -2,9 +2,9 @@
 import AdminLayout from "../../../layouts/AdminLayout.astro";
 import { getSiteSettings, updateSiteSettings } from "../../../lib/settings";
 import { generateSqlBackup, sendBackupToEmail } from "../../../services/backup.service";
-import { Card, CardHeader, CardTitle, CardContent } from "../../../components/starwind/card";
-import { Input } from "../../../components/starwind/input";
-import { NativeSelect, NativeSelectOption } from "../../../components/starwind/native-select";
+import { Card, CardHeader, CardTitle, CardContent } from "../../../components/ui/card";
+import { Input } from "../../../components/ui/input";
+import { NativeSelect, NativeSelectOption } from "../../../components/ui/native-select";
 import { Button, Toast } from "../../../components/ui";
 
 let successMessage = "";

@@ -1,4 +1,6 @@
 ---
+import { cn } from "../../lib/utils";
+
 interface Props {
   variant?: "success" | "error" | "warning" | "info" | "default";
   title?: string;
@@ -10,94 +12,64 @@ const {
   variant = "info",
   title,
   message,
-  duration,
+  duration = 4500,
 } = Astro.props;
 
 const shouldTrigger = Boolean(message || title);
+
+const variantClasses: Record<string, string> = {
+  success: "border-emerald-500/30 bg-emerald-950/90 text-emerald-100",
+  error: "border-rose-500/30 bg-rose-950/90 text-rose-100",
+  warning: "border-amber-500/30 bg-amber-950/90 text-amber-100",
+  info: "border-slate-200 dark:border-slate-800 bg-background text-foreground",
+  default: "border-slate-200 dark:border-slate-800 bg-background text-foreground",
+};
+
+const iconMap: Record<string, string> = {
+  success: "check-circle-2",
+  error: "alert-circle",
+  warning: "alert-triangle",
+  info: "info",
+  default: "bell",
+};
 ---
 
 {shouldTrigger && (
   <div
-    data-starwind-toast
-    data-variant={variant}
-    data-title={title || ""}
-    data-message={message || ""}
-    data-duration={duration ? String(duration) : ""}
-    style="display:none;"
-    aria-hidden="true"
-  />
+    data-shadcn-toast
+    data-duration={String(duration)}
+    role="status"
+    class={cn(
+      "fixed bottom-5 right-5 z-50 flex items-start gap-3 w-full max-w-sm rounded-xl border p-4 shadow-2xl backdrop-blur-md transition-opacity duration-300",
+      variantClasses[variant] || variantClasses.default
+    )}
+  >
+    <i data-lucide={iconMap[variant] || "info"} class="w-4 h-4 shrink-0 mt-0.5"></i>
+    <div class="flex-1 min-w-0 text-xs">
+      {title && <div class="font-bold mb-0.5">{title}</div>}
+      {message && <div class="opacity-90 leading-relaxed">{message}</div>}
+    </div>
+    <button
+      type="button"
+      data-toast-close
+      class="p-1 rounded-md opacity-70 hover:opacity-100 transition cursor-pointer shrink-0"
+      aria-label="Dismiss"
+    >
+      <i data-lucide="x" class="w-3.5 h-3.5"></i>
+    </button>
+  </div>
 )}
 
 <script>
-  import { toast } from "../starwind/toast";
-
-  declare global {
-    interface Window {
-      __starwindRuntime__?: {
-        toast?: any;
-        [key: string]: any;
-      };
+  document.querySelectorAll<HTMLElement>("[data-shadcn-toast]").forEach((el) => {
+    const duration = Number(el.dataset.duration || "4500");
+    const dismiss = () => {
+      el.classList.add("opacity-0");
+      setTimeout(() => el.remove(), 300);
+    };
+    el.querySelector("[data-toast-close]")?.addEventListener("click", dismiss);
+    if (duration > 0) {
+      setTimeout(dismiss, duration);
     }
-  }
-
-  const dispatchToast = (el: HTMLElement) => {
-    const variant = (el.dataset.variant as "info" | "success" | "warning" | "error" | "default") || "info";
-    const title = el.dataset.title || "";
-    const message = el.dataset.message || "";
-    const durationAttr = el.dataset.duration;
-    const duration = durationAttr ? Number(durationAttr) : undefined;
-
-    const toastFn = (typeof (toast as any)[variant] === "function" ? (toast as any)[variant] : toast) as (
-      msg: string,
-      opts?: Record<string, unknown>
-    ) => string;
-
-    try {
-      if (title && message) {
-        toastFn(title, { description: message, duration });
-      } else if (message || title) {
-        toastFn(title || message, { duration });
-      }
-    } catch (err) {
-      console.warn("Failed to dispatch toast:", err);
-    }
-    el.remove();
-  };
-
-  const triggerToasts = () => {
-    const elements = document.querySelectorAll<HTMLElement>("[data-starwind-toast]");
-    if (elements.length === 0) return;
-
-    let attempts = 0;
-    const interval = setInterval(() => {
-      attempts++;
-      const hasManager = Boolean(window.__starwindRuntime__?.toast);
-
-      if (hasManager || attempts > 25) {
-        clearInterval(interval);
-        elements.forEach(dispatchToast);
-
-        // Clean up status params from browser URL without reloading
-        const url = new URL(window.location.href);
-        const flashKeys = ["created", "updated", "cl_added", "cl_updated", "cl_deleted", "img_deleted"];
-        let modified = false;
-        flashKeys.forEach((key) => {
-          if (url.searchParams.has(key)) {
-            url.searchParams.delete(key);
-            modified = true;
-          }
-        });
-        if (modified) {
-          window.history.replaceState({}, "", url.pathname + (url.search ? url.search : ""));
-        }
-      }
-    }, 30);
-  };
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", triggerToasts, { once: true });
-  } else {
-    triggerToasts();
-  }
-  document.addEventListener("astro:page-load", triggerToasts);
+  });
 </script>

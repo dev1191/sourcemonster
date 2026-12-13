@@ -565,7 +565,29 @@ export async function createProjectChangeLog(input: {
       ...(input.createdAt ? { createdAt: input.createdAt } : {}),
     })
     .returning();
-async function syncProjectPricingPlans(
+  return created;
+}
+
+export async function getAllProjectPricingPlans(): Promise<Record<string, ProjectPricingPlan[]>> {
+  try {
+    const rows = await db
+      .select()
+      .from(projectPricingPlans)
+      .orderBy(projectPricingPlans.sortOrder);
+
+    const map: Record<string, ProjectPricingPlan[]> = {};
+    for (const row of rows) {
+      if (!map[row.projectId]) map[row.projectId] = [];
+      map[row.projectId].push(row);
+    }
+    return map;
+  } catch (err) {
+    console.warn("Could not fetch project_pricing_plans:", err);
+    return {};
+  }
+}
+
+export async function syncProjectPricingPlans(
   projectId: string,
   plans: ProjectInput["pricingPlans"] = []
 ): Promise<void> {
@@ -585,13 +607,6 @@ async function syncProjectPricingPlans(
       sortOrder: idx,
     }))
   );
-}
-
-  if (created && pricingPlans) {
-    await syncProjectPricingPlans(created.id, pricingPlans);
-  }
-
-  return created;
 }
 
 export async function updateProjectChangeLog(
