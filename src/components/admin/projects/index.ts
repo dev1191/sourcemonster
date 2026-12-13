@@ -3,6 +3,7 @@ export { default as ProjectFeaturesTech } from "./ProjectFeaturesTech.astro";
 export { default as ProjectMediaUpload } from "./ProjectMediaUpload.astro";
 export { default as ProjectSidebarStatus } from "./ProjectSidebarStatus.astro";
 export { default as ProjectLinksVersion } from "./ProjectLinksVersion.astro";
+export { default as ProjectPricingPlans } from "./ProjectPricingPlans.astro";
 export { default as ProjectSeoSection } from "./ProjectSeoSection.astro";
 export { default as ProjectChangelogsManager } from "./ProjectChangelogsManager.astro";
 export { default as ProjectAddonsManager } from "./ProjectAddonsManager.astro";

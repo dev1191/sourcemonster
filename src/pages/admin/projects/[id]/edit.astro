@@ -18,6 +18,7 @@ import {
   ProjectMediaUpload,
   ProjectSidebarStatus,
   ProjectLinksVersion,
+  ProjectPricingPlans,
   ProjectSeoSection,
   ProjectChangelogsManager,
   ProjectAddonsManager,
@@ -126,6 +127,25 @@ if (Astro.request.method === "POST") {
     const price = formData.get("price")?.toString().trim() || "";
     const salePrice = formData.get("salePrice")?.toString().trim() || "";
     const paddlePriceId = formData.get("paddlePriceId")?.toString().trim() || "";
+    const pricingPlans = [0, 1, 2]
+      .map((idx) => {
+        const name = formData.get(`plan_${idx}_name`)?.toString().trim() || "";
+        const price = formData.get(`plan_${idx}_price`)?.toString().trim() || "";
+        if (!name || !price) return null;
+        return {
+          name,
+          subtitle: formData.get(`plan_${idx}_subtitle`)?.toString().trim() || undefined,
+          price,
+          salePrice: formData.get(`plan_${idx}_sale_price`)?.toString().trim() || undefined,
+          paddlePriceId: formData.get(`plan_${idx}_paddle_id`)?.toString().trim() || undefined,
+          features: (formData.get(`plan_${idx}_features`)?.toString() || "")
+            .split(/\r?\n/)
+            .map((f) => f.trim())
+            .filter(Boolean),
+          isPopular: formData.get(`plan_${idx}_popular`) === "on",
+        };
+      })
+      .filter((p): p is NonNullable<typeof p> => p !== null);
     const codecanyonUrl = formData.get("codecanyonUrl")?.toString().trim() || "";
     const demoUrl = formData.get("demoUrl")?.toString().trim() || "";
     const documentationUrl = formData.get("documentationUrl")?.toString().trim() || "";
@@ -161,6 +181,7 @@ if (Astro.request.method === "POST") {
         price,
         salePrice,
         paddlePriceId,
+        pricingPlans,
         codecanyonUrl,
         demoUrl,
         documentationUrl,
@@ -300,6 +321,7 @@ const { project, thumbnailUrl: currentThumbnailUrl, galleryItems, changelogs = [
     <div class="lg:col-span-8 space-y-8 min-w-0">
       <ProjectGeneralInfo product={project} />
       <ProjectFeaturesTech product={project} />
+      <ProjectPricingPlans pricingPlans={project.pricingPlans} />
       <ProjectMediaUpload
         currentThumbnailUrl={currentThumbnailUrl}
         galleryItems={galleryItems}

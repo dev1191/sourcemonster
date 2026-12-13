@@ -1,6 +1,16 @@
 import { pgTable, uuid, varchar, text, boolean, integer, numeric, jsonb, timestamp } from "drizzle-orm/pg-core";
 import { media } from "./media";
 
+export interface ProjectPricingPlan {
+  name: string;
+  subtitle?: string;
+  price: string;
+  salePrice?: string;
+  paddlePriceId?: string;
+  features: string[];
+  isPopular?: boolean;
+}
+
 export const projects = pgTable("projects", {
   id: uuid("id").primaryKey().defaultRandom(),
   title: text("title").notNull(),
@@ -14,6 +24,8 @@ export const projects = pgTable("projects", {
   salePrice: numeric("sale_price", { precision: 10, scale: 2 }),
   /** Paddle Price ID (e.g. pri_01...) for direct website checkout. */
   paddlePriceId: varchar("paddle_price_id", { length: 120 }),
+  /** Up to 3 dynamic pricing tiers (e.g. Quick Launch, Business, Premium). */
+  pricingPlans: jsonb("pricing_plans").$type<ProjectPricingPlan[]>().notNull().default([]),
   codecanyonUrl: text("codecanyon_url"),
   demoUrl: text("demo_url"),
   documentationUrl: text("documentation_url"),

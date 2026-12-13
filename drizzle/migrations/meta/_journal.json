@@ -71,6 +71,13 @@
       "when": 1797154947537,
       "tag": "0009_concerned_doctor_strange",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797157000000,
+      "tag": "0010_project_pricing_plans",
+      "breakpoints": true
     }
   ]
 }

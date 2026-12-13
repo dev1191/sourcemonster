@@ -12,6 +12,19 @@ export const projectSchema = z.object({
   price: z.string().optional().nullable().or(z.literal("")),
   salePrice: z.string().optional().nullable().or(z.literal("")),
   paddlePriceId: z.string().optional().nullable().or(z.literal("")),
+  pricingPlans: z
+    .array(
+      z.object({
+        name: z.string().min(1),
+        subtitle: z.string().optional(),
+        price: z.string().min(1),
+        salePrice: z.string().optional(),
+        paddlePriceId: z.string().optional(),
+        features: z.array(z.string()).default([]),
+        isPopular: z.boolean().optional(),
+      })
+    )
+    .default([]),
   codecanyonUrl: z.string().url("Must be a valid URL").optional().or(z.literal("")),
   demoUrl: z.string().url("Must be a valid URL").optional().or(z.literal("")),
   documentationUrl: z.string().url("Must be a valid URL").optional().or(z.literal("")),
