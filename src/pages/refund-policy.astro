@@ -29,42 +29,8 @@ const lastUpdated = "December 12, 2026";
         </p>
       </div>
 
-      <div class="lume-card rounded-2xl p-6 sm:p-10 bg-white dark:bg-[#0d111d] border border-slate-200 dark:border-white/[0.08] space-y-8 text-slate-700 dark:text-slate-300 text-sm sm:text-base leading-relaxed">
-        {settings.legal_refund_html?.trim() ? (
-          <div class="prose dark:prose-invert max-w-none" set:html={settings.legal_refund_html} />
-        ) : (
-          <>
-        <section class="space-y-3">
-          <h2 class="text-xl font-bold text-slate-900 dark:text-white">1. Digital Products &amp; 14-Day Refund Window</h2>
-          <p>
-            At <strong>{siteName}</strong>, we stand behind the quality of our source code, boilerplates, and commercial software products. We offer a <strong>14-day refund window</strong> from the date of purchase if:
-          </p>
-          <ul class="list-disc pl-6 space-y-1.5">
-            <li>The product has a critical technical defect that our support team is unable to resolve within a reasonable timeframe.</li>
-            <li>The product does not function as described in its documentation or live demo.</li>
-            <li>You were charged due to a duplicate transaction or billing error.</li>
-          </ul>
-        </section>
-
-        <section class="space-y-3">
-          <h2 class="text-xl font-bold text-slate-900 dark:text-white">2. Non-Refundable Situations</h2>
-          <p>
-            Because our products are downloadable digital source code, refunds are generally not granted if you simply change your mind after downloading the codebase, or if the issue is caused by unsupported third-party modifications.
-          </p>
-        </section>
-
-        <section class="space-y-3">
-          <h2 class="text-xl font-bold text-slate-900 dark:text-white">3. How to Request a Refund</h2>
-          <p>
-            All payments and refunds are processed by our Merchant of Record, <strong>Paddle.com</strong>. To request a refund, please email us at{" "}
-            <a href="mailto:contact@sourcemonster.in" class="text-primary hover:underline font-mono">
-              contact@sourcemonster.in
-            </a>{" "}
-            with your order ID and a brief description of the issue, or reach out directly through Paddle's buyer support. Approved refunds are credited back to your original payment method.
-          </p>
-        </section>
-          </>
-        )}
+      <div class="lume-card rounded-2xl p-6 sm:p-10 bg-white dark:bg-[#0d111d] border border-slate-200 dark:border-white/[0.08] text-slate-700 dark:text-slate-300 text-sm sm:text-base leading-relaxed">
+        <div class="prose dark:prose-invert max-w-none" set:html={settings.legal_refund_html} />
       </div>
     </div>
   </main>
