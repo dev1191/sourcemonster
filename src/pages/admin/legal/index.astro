@@ -1,0 +1,97 @@
+---
+import AdminLayout from "../../../layouts/AdminLayout.astro";
+import { getSiteSettings, updateSiteSettings } from "../../../lib/settings";
+import { Card, CardHeader, CardTitle, CardContent } from "../../../components/starwind/card";
+import { Button, Toast, HtmlEditor } from "../../../components/ui";
+
+let successMessage = "";
+let errorMessage = "";
+
+if (Astro.request.method === "POST") {
+  try {
+    const formData = await Astro.request.formData();
+
+    await updateSiteSettings({
+      legal_terms_html: formData.get("legal_terms_html")?.toString() ?? "",
+      legal_privacy_html: formData.get("legal_privacy_html")?.toString() ?? "",
+      legal_refund_html: formData.get("legal_refund_html")?.toString() ?? "",
+    });
+
+    successMessage = "Legal pages updated successfully!";
+  } catch (err) {
+    console.error("Failed to update legal pages:", err);
+    errorMessage = "Failed to save legal pages. Please try again.";
+  }
+}
+
+const settings = await getSiteSettings();
+---
+
+<AdminLayout title="Legal Pages | SourceMonster Admin" activeNav="legal">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200 dark:border-slate-800">
+    <div>
+      <h1 class="text-2xl font-black text-slate-900 dark:text-white tracking-tight">Legal &amp; Compliance Pages</h1>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+        Manage content for{" "}
+        <a href="/terms" target="_blank" class="text-primary hover:underline font-mono">/terms</a>,{" "}
+        <a href="/privacy" target="_blank" class="text-primary hover:underline font-mono">/privacy</a>, and{" "}
+        <a href="/refund-policy" target="_blank" class="text-primary hover:underline font-mono">/refund-policy</a>.
+      </p>
+    </div>
+  </div>
+
+  <Toast variant="success" message={successMessage} />
+  <Toast variant="error" message={errorMessage} />
+
+  <form method="POST" class="my-6 space-y-6 max-w-4xl">
+    <Card class="bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800/80 rounded-2xl shadow-sm dark:shadow-xl">
+      <CardHeader>
+        <CardTitle class="text-xs font-bold text-primary uppercase tracking-wider flex items-center gap-2">
+          <i data-lucide="file-text" class="w-4 h-4"></i>
+          Paddle Verification &amp; Legal Policies
+        </CardTitle>
+      </CardHeader>
+      <CardContent class="space-y-6 pt-2">
+        <p class="text-xs text-slate-500 dark:text-slate-400">
+          Leave any editor blank to use the built-in default template.
+        </p>
+
+        <div>
+          <HtmlEditor
+            name="legal_terms_html"
+            label="Terms & Conditions (/terms)"
+            value={settings.legal_terms_html || ""}
+            minHeight="180px"
+            placeholder="Leave empty to use default Terms & Conditions..."
+          />
+        </div>
+
+        <div>
+          <HtmlEditor
+            name="legal_privacy_html"
+            label="Privacy Policy (/privacy)"
+            value={settings.legal_privacy_html || ""}
+            minHeight="180px"
+            placeholder="Leave empty to use default Privacy Policy..."
+          />
+        </div>
+
+        <div>
+          <HtmlEditor
+            name="legal_refund_html"
+            label="Refund Policy (/refund-policy)"
+            value={settings.legal_refund_html || ""}
+            minHeight="180px"
+            placeholder="Leave empty to use default Refund Policy..."
+          />
+        </div>
+      </CardContent>
+    </Card>
+
+    <div class="flex items-center justify-end gap-3 pt-4">
+      <Button type="submit" variant="primary" size="md" icon="save">
+        Save Legal Pages
+      </Button>
+    </div>
+  </form>
+</AdminLayout>

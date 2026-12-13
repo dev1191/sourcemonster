@@ -4,7 +4,7 @@ import { getSiteSettings, updateSiteSettings } from "../../../lib/settings";
 import { Card, CardHeader, CardTitle, CardContent } from "../../../components/starwind/card";
 import { Input } from "../../../components/starwind/input";
 import { Textarea } from "../../../components/starwind/textarea";
-import { Button, Toast, HtmlEditor } from "../../../components/ui";
+import { Button, Toast } from "../../../components/ui";
 
 let successMessage = "";
 let errorMessage = "";
@@ -24,9 +24,6 @@ if (Astro.request.method === "POST") {
       seo_default_title: formData.get("seo_default_title")?.toString().trim(),
       seo_default_description: formData.get("seo_default_description")?.toString().trim(),
       footer_copyright: formData.get("footer_copyright")?.toString().trim(),
-      legal_terms_html: formData.get("legal_terms_html")?.toString() ?? "",
-      legal_privacy_html: formData.get("legal_privacy_html")?.toString() ?? "",
-      legal_refund_html: formData.get("legal_refund_html")?.toString() ?? "",
     };
 
     await updateSiteSettings(updates);
@@ -240,53 +237,6 @@ const settings = await getSiteSettings();
             rows={3}
             value={settings.seo_default_description}
             class="bg-white dark:bg-slate-950/80 border-slate-300 dark:border-slate-700/80 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 leading-relaxed rounded-xl"
-          />
-        </div>
-      </CardContent>
-    </Card>
-
-    <!-- Legal & Compliance Pages Card -->
-    <Card class="bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800/80 rounded-2xl shadow-sm dark:shadow-xl">
-      <CardHeader>
-        <CardTitle class="text-xs font-bold text-primary uppercase tracking-wider flex items-center gap-2">
-          <i data-lucide="file-text" class="w-4 h-4"></i>
-          Legal &amp; Compliance Pages (Paddle Verification)
-        </CardTitle>
-      </CardHeader>
-      <CardContent class="space-y-6 pt-2">
-        <p class="text-xs text-slate-500 dark:text-slate-400">
-          Customize the content for <a href="/terms" target="_blank" class="text-primary hover:underline font-mono">/terms</a>,{" "}
-          <a href="/privacy" target="_blank" class="text-primary hover:underline font-mono">/privacy</a>, and{" "}
-          <a href="/refund-policy" target="_blank" class="text-primary hover:underline font-mono">/refund-policy</a>. Leave blank to use the built-in default template.
-        </p>
-
-        <div>
-          <HtmlEditor
-            name="legal_terms_html"
-            label="Terms & Conditions (/terms)"
-            value={settings.legal_terms_html || ""}
-            minHeight="160px"
-            placeholder="Leave empty to use default Terms & Conditions..."
-          />
-        </div>
-
-        <div>
-          <HtmlEditor
-            name="legal_privacy_html"
-            label="Privacy Policy (/privacy)"
-            value={settings.legal_privacy_html || ""}
-            minHeight="160px"
-            placeholder="Leave empty to use default Privacy Policy..."
-          />
-        </div>
-
-        <div>
-          <HtmlEditor
-            name="legal_refund_html"
-            label="Refund Policy (/refund-policy)"
-            value={settings.legal_refund_html || ""}
-            minHeight="160px"
-            placeholder="Leave empty to use default Refund Policy..."
           />
         </div>
       </CardContent>
