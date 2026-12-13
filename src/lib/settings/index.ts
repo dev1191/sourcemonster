@@ -1,6 +1,11 @@
 import { eq } from "drizzle-orm";
 import { db } from "../db";
 import { siteSettings } from "../db/schema";
+import {
+  DEFAULT_TERMS_HTML,
+  DEFAULT_PRIVACY_HTML,
+  DEFAULT_REFUND_HTML,
+} from "../../../scripts/seeders/legal-pages";
 
 export interface SiteSettingsMap {
   site_name: string;
@@ -34,9 +39,9 @@ export const DEFAULT_SITE_SETTINGS: SiteSettingsMap = {
   seo_default_description:
     "Source Monster is a premium digital task force of elite freelancers. We deliver high-performance web development, alpha UI/UX design, and aggressive digital growth strategies.",
   footer_copyright: "© 2026 Source Monster. All rights reserved.",
-  legal_terms_html: "",
-  legal_privacy_html: "",
-  legal_refund_html: "",
+  legal_terms_html: DEFAULT_TERMS_HTML,
+  legal_privacy_html: DEFAULT_PRIVACY_HTML,
+  legal_refund_html: DEFAULT_REFUND_HTML,
   backup_email: "contact@sourcemonster.in",
   backup_frequency: "daily",
   backup_cron_secret: "sm_cron_backup_secret_key",

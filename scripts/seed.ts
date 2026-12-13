@@ -2,6 +2,7 @@ import "dotenv/config";
 import { client } from "../src/lib/db/client";
 import { seedAdminUser } from "./seeders/admin-user";
 import { seedStaticContent } from "./seeders/static-content";
+import { seedLegalPages } from "./seeders/legal-pages";
 
 async function main() {
   const args = process.argv.slice(2);
@@ -18,6 +19,10 @@ async function main() {
 
     if (!onlyArg || onlyArg === "content") {
       await seedStaticContent({ force });
+    }
+
+    if (!onlyArg || onlyArg === "legal") {
+      await seedLegalPages({ force });
     }
 
     console.log("🎉 Seeding completed successfully!");
