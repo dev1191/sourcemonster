@@ -27,7 +27,7 @@ if (!data) {
   return new Response(null, { status: 404, statusText: "Not Found" });
 }
 
-const { project, thumbnailUrl, galleryItems, addons, changelogs = [] } = data;
+const { project, thumbnailUrl, galleryItems, addons, changelogs = [], pricingPlans = [] } = data;
 const pageTitle = project.seoTitle?.trim() || `${project.title} | SourceMonster`;
 const pageDescription = project.seoDescription?.trim() || project.shortDescription?.trim() || "";
 
@@ -182,7 +182,7 @@ const structuredData = {
       </div>
 
       {/* 3-Tier Direct Pricing Plans (if configured in Admin) */}
-      {Array.isArray(project.pricingPlans) && project.pricingPlans.length > 0 && (
+      {pricingPlans.length > 0 && (
         <section id="pricing" class="mt-20 pt-16 border-t border-slate-200 dark:border-white/[0.08]">
           <div class="text-center max-w-2xl mx-auto mb-12">
             <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-semibold bg-primary/10 text-primary border border-primary/20 mb-3">
@@ -196,8 +196,8 @@ const structuredData = {
             </p>
           </div>
 
-          <div class={`grid grid-cols-1 gap-6 ${project.pricingPlans.length === 2 ? "md:grid-cols-2 max-w-4xl mx-auto" : project.pricingPlans.length >= 3 ? "md:grid-cols-3" : "max-w-md mx-auto"}`}>
-            {project.pricingPlans.map((plan) => {
+          <div class={`grid grid-cols-1 gap-6 ${pricingPlans.length === 2 ? "md:grid-cols-2 max-w-4xl mx-auto" : pricingPlans.length >= 3 ? "md:grid-cols-3" : "max-w-md mx-auto"}`}>
+            {pricingPlans.map((plan) => {
               const regPrice = Number(plan.price);
               const discPrice = plan.salePrice ? Number(plan.salePrice) : null;
               const hasDisc = discPrice !== null && !isNaN(discPrice) && discPrice < regPrice;

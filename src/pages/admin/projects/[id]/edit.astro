@@ -234,7 +234,7 @@ try {
   }
 }
 
-const { project, thumbnailUrl: currentThumbnailUrl, galleryItems, changelogs = [] } = projectData;
+const { project, thumbnailUrl: currentThumbnailUrl, galleryItems, changelogs = [], pricingPlans = [] } = projectData;
 ---
 
 <AdminLayout title={`Edit ${project.title} | SourceMonster Admin`} activeNav="projects">
@@ -321,7 +321,7 @@ const { project, thumbnailUrl: currentThumbnailUrl, galleryItems, changelogs = [
     <div class="lg:col-span-8 space-y-8 min-w-0">
       <ProjectGeneralInfo product={project} />
       <ProjectFeaturesTech product={project} />
-      <ProjectPricingPlans pricingPlans={project.pricingPlans} />
+      <ProjectPricingPlans pricingPlans={pricingPlans} />
       <ProjectMediaUpload
         currentThumbnailUrl={currentThumbnailUrl}
         galleryItems={galleryItems}

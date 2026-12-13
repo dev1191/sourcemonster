@@ -24,8 +24,6 @@ export const projects = pgTable("projects", {
   salePrice: numeric("sale_price", { precision: 10, scale: 2 }),
   /** Paddle Price ID (e.g. pri_01...) for direct website checkout. */
   paddlePriceId: varchar("paddle_price_id", { length: 120 }),
-  /** Up to 3 dynamic pricing tiers (e.g. Quick Launch, Business, Premium). */
-  pricingPlans: jsonb("pricing_plans").$type<ProjectPricingPlan[]>().notNull().default([]),
   codecanyonUrl: text("codecanyon_url"),
   demoUrl: text("demo_url"),
   documentationUrl: text("documentation_url"),
@@ -63,6 +61,23 @@ export const projectChangeLog = pgTable("project_change_logs", {
   version: varchar("version", { length: 50 }),
   content: text("content").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const projectPricingPlans = pgTable("project_pricing_plans", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  projectId: uuid("project_id")
+    .notNull()
+    .references(() => projects.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  subtitle: text("subtitle"),
+  price: numeric("price", { precision: 10, scale: 2 }).notNull(),
+  salePrice: numeric("sale_price", { precision: 10, scale: 2 }),
+  paddlePriceId: varchar("paddle_price_id", { length: 120 }),
+  features: jsonb("features").$type<string[]>().notNull().default([]),
+  isPopular: boolean("is_popular").notNull().default(false),
+  sortOrder: integer("sort_order").notNull().default(0),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
 export type Project = typeof projects.$inferSelect;

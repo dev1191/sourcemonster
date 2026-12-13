@@ -6,8 +6,10 @@ import {
   projectAddons,
   projectAddonMedia,
   projectChangeLog,
+  projectPricingPlans,
   type Project,
   type ProjectChangeLog,
+  type ProjectPricingPlan,
 } from "../lib/db/schema";
 import { eq, desc, inArray } from "drizzle-orm";
 import { uploadFile, getPublicUrl } from "../lib/storage";
@@ -44,6 +46,7 @@ export interface PublicProjectDetail {
     }>;
   }>;
   changelogs: ProjectChangeLog[];
+  pricingPlans: ProjectPricingPlan[];
 }
 
 export interface AdminProjectDetail {
@@ -180,12 +183,19 @@ export async function getProjectBySlug(
     .where(eq(projectChangeLog.projectId, project.id))
     .orderBy(desc(projectChangeLog.createdAt));
 
+  const pricingPlans = await db
+    .select()
+    .from(projectPricingPlans)
+    .where(eq(projectPricingPlans.projectId, project.id))
+    .orderBy(projectPricingPlans.sortOrder);
+
   return {
     project,
     thumbnailUrl,
     galleryItems,
     addons,
     changelogs,
+    pricingPlans,
   };
 }
 
@@ -258,11 +268,18 @@ export async function getAdminProjectById(id: string): Promise<AdminProjectDetai
     .where(eq(projectChangeLog.projectId, id))
     .orderBy(desc(projectChangeLog.createdAt));
 
+  const pricingPlans = await db
+    .select()
+    .from(projectPricingPlans)
+    .where(eq(projectPricingPlans.projectId, id))
+    .orderBy(projectPricingPlans.sortOrder);
+
   return {
     project,
     thumbnailUrl,
     galleryItems,
     changelogs,
+    pricingPlans,
   };
 }
 
@@ -341,7 +358,6 @@ export async function createProject(
       price: price && price.trim() !== "" ? price.trim() : null,
       salePrice: salePrice && salePrice.trim() !== "" ? salePrice.trim() : null,
       paddlePriceId: paddlePriceId && paddlePriceId.trim() !== "" ? paddlePriceId.trim() : null,
-      pricingPlans: pricingPlans || [],
       codecanyonUrl: codecanyonUrl || null,
       demoUrl: demoUrl || null,
       documentationUrl: documentationUrl || null,
@@ -479,7 +495,6 @@ export async function updateProject(
       price: price && price.trim() !== "" ? price.trim() : null,
       salePrice: salePrice && salePrice.trim() !== "" ? salePrice.trim() : null,
       paddlePriceId: paddlePriceId && paddlePriceId.trim() !== "" ? paddlePriceId.trim() : null,
-      pricingPlans: pricingPlans || [],
       codecanyonUrl: codecanyonUrl || null,
       demoUrl: demoUrl || null,
       documentationUrl: documentationUrl || null,
@@ -499,6 +514,10 @@ export async function updateProject(
     })
     .where(eq(projects.id, id))
     .returning();
+
+  if (updated && pricingPlans !== undefined) {
+    await syncProjectPricingPlans(id, pricingPlans);
+  }
 
   return updated;
 }
@@ -536,6 +555,32 @@ export async function createProjectChangeLog(input: {
       ...(input.createdAt ? { createdAt: input.createdAt } : {}),
     })
     .returning();
+async function syncProjectPricingPlans(
+  projectId: string,
+  plans: ProjectInput["pricingPlans"] = []
+): Promise<void> {
+  await db.delete(projectPricingPlans).where(eq(projectPricingPlans.projectId, projectId));
+  if (!plans || plans.length === 0) return;
+
+  await db.insert(projectPricingPlans).values(
+    plans.map((plan, idx) => ({
+      projectId,
+      name: plan.name,
+      subtitle: plan.subtitle || null,
+      price: plan.price,
+      salePrice: plan.salePrice || null,
+      paddlePriceId: plan.paddlePriceId || null,
+      features: plan.features || [],
+      isPopular: Boolean(plan.isPopular),
+      sortOrder: idx,
+    }))
+  );
+}
+
+  if (created && pricingPlans) {
+    await syncProjectPricingPlans(created.id, pricingPlans);
+  }
+
   return created;
 }
 
