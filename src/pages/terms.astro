@@ -1,0 +1,93 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Navbar from "../components/Navbar.astro";
+import Footer from "../components/Footer.astro";
+import { getSiteSettings } from "../lib/settings";
+
+const settings = await getSiteSettings();
+const siteName = settings.site_name || "SourceMonster";
+const lastUpdated = "December 12, 2026";
+---
+
+<BaseLayout
+  title={`Terms & Conditions | ${siteName}`}
+  description={`Terms and Conditions governing the use of ${siteName} products, software, and services.`}
+>
+  <Navbar />
+
+  <main class="pt-32 pb-24 min-h-screen bg-slate-50 dark:bg-[#070913] transition-colors">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6">
+      <div class="mb-10">
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-semibold bg-primary/10 text-primary border border-primary/20 mb-4">
+          Legal
+        </span>
+        <h1 class="text-3xl sm:text-5xl font-black text-slate-900 dark:text-white tracking-tight">
+          Terms &amp; Conditions
+        </h1>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mt-3 font-mono">
+          Last updated: {lastUpdated}
+        </p>
+      </div>
+
+      <div class="lume-card rounded-2xl p-6 sm:p-10 bg-white dark:bg-[#0d111d] border border-slate-200 dark:border-white/[0.08] space-y-8 text-slate-700 dark:text-slate-300 text-sm sm:text-base leading-relaxed">
+        {settings.legal_terms_html?.trim() ? (
+          <div class="prose dark:prose-invert max-w-none" set:html={settings.legal_terms_html} />
+        ) : (
+          <>
+        <section class="space-y-3">
+          <h2 class="text-xl font-bold text-slate-900 dark:text-white">1. Acceptance of Terms</h2>
+          <p>
+            By accessing or purchasing any digital product, source code, boilerplate, or engineering service from <strong>{siteName}</strong> ("we", "us", "our"), you agree to be bound by these Terms &amp; Conditions. If you do not agree, please do not use our website or purchase our products.
+          </p>
+        </section>
+
+        <section class="space-y-3">
+          <h2 class="text-xl font-bold text-slate-900 dark:text-white">2. Merchant of Record &amp; Payments</h2>
+          <p>
+            Our order process is conducted by our online reseller <strong>Paddle.com</strong>. Paddle.com is the Merchant of Record for all our orders. Paddle provides all customer service inquiries and handles returns and taxes for purchases made through our checkout.
+          </p>
+        </section>
+
+        <section class="space-y-3">
+          <h2 class="text-xl font-bold text-slate-900 dark:text-white">3. Software Licensing &amp; Usage</h2>
+          <p>
+            Upon purchasing a commercial license for any {siteName} product or boilerplate, you are granted a non-exclusive, non-transferable license to use, modify, and deploy the source code for your own personal or commercial projects according to the license tier purchased.
+          </p>
+          <ul class="list-disc pl-6 space-y-1.5">
+            <li>You may not redistribute, resell, or publish the raw source code or templates as a competing boilerplate or starter kit.</li>
+            <li>You may deploy unlimited end-user applications built with the licensed codebase.</li>
+            <li>All intellectual property rights not expressly granted remain with {siteName}.</li>
+          </ul>
+        </section>
+
+        <section class="space-y-3">
+          <h2 class="text-xl font-bold text-slate-900 dark:text-white">4. Updates &amp; Support</h2>
+          <p>
+            Purchases include access to future updates and bug fixes for the licensed product version, as well as technical support via email at <a href="mailto:contact@sourcemonster.in" class="text-primary hover:underline">contact@sourcemonster.in</a>.
+          </p>
+        </section>
+
+        <section class="space-y-3">
+          <h2 class="text-xl font-bold text-slate-900 dark:text-white">5. Limitation of Liability</h2>
+          <p>
+            All software and digital assets are provided "as is" without warranty of any kind. In no event shall {siteName} be liable for any indirect, incidental, special, or consequential damages arising out of the use or inability to use our products.
+          </p>
+        </section>
+
+        <section class="space-y-3">
+          <h2 class="text-xl font-bold text-slate-900 dark:text-white">6. Contact Information</h2>
+          <p>
+            For any questions regarding these Terms &amp; Conditions, please contact us at{" "}
+            <a href="mailto:contact@sourcemonster.in" class="text-primary hover:underline font-mono">
+              contact@sourcemonster.in
+            </a>.
+          </p>
+        </section>
+          </>
+        )}
+      </div>
+    </div>
+  </main>
+
+  <Footer />
+</BaseLayout>

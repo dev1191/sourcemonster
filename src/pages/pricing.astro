@@ -1,0 +1,128 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Navbar from "../components/Navbar.astro";
+import Footer from "../components/Footer.astro";
+import { getSiteSettings } from "../lib/settings";
+
+const settings = await getSiteSettings();
+const siteName = settings.site_name || "SourceMonster";
+
+const plans = [
+  {
+    name: "Single Project License",
+    price: "$79",
+    period: "one-time",
+    description: "Ideal for solo founders and indie hackers launching a single commercial SaaS or web app.",
+    features: [
+      "Full production source code",
+      "Use on 1 commercial project",
+      "Lifetime updates & bug fixes",
+      "Email & documentation support",
+    ],
+    cta: "Browse Projects",
+    href: "/projects",
+    highlighted: false,
+  },
+  {
+    name: "Agency / Unlimited License",
+    price: "$199",
+    period: "one-time",
+    description: "Built for agencies and studios shipping multiple client applications with full flexibility.",
+    features: [
+      "Full production source code",
+      "Unlimited commercial projects",
+      "All companion add-ons included",
+      "Priority engineering support",
+    ],
+    cta: "Browse Projects",
+    href: "/projects",
+    highlighted: true,
+  },
+  {
+    name: "Custom Engineering",
+    price: "Custom",
+    period: "per project",
+    description: "End-to-end custom web, mobile, and AI product development tailored to your roadmap.",
+    features: [
+      "Dedicated senior engineers",
+      "Custom architecture & UI/UX",
+      "CI/CD & cloud deployment",
+      "Ongoing SLA & maintenance",
+    ],
+    cta: "Book a Call",
+    href: "/#contact",
+    highlighted: false,
+  },
+];
+---
+
+<BaseLayout
+  title={`Pricing | ${siteName}`}
+  description={`Transparent pricing for ${siteName} commercial boilerplates, software licenses, and custom engineering.`}
+>
+  <Navbar />
+
+  <main class="pt-32 pb-24 min-h-screen bg-slate-50 dark:bg-[#070913] transition-colors">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="text-center max-w-2xl mx-auto mb-16">
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-semibold bg-primary/10 text-primary border border-primary/20 mb-4">
+          Pricing
+        </span>
+        <h1 class="text-3xl sm:text-5xl font-black text-slate-900 dark:text-white tracking-tight">
+          Simple, Transparent Pricing
+        </h1>
+        <p class="text-slate-600 dark:text-slate-400 mt-4 text-base sm:text-lg">
+          One-time licensing for turnkey commercial boilerplates, or custom engineering for bespoke builds.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        {plans.map((plan) => (
+          <div
+            class={`lume-card rounded-2xl p-8 flex flex-col justify-between border transition-all ${
+              plan.highlighted
+                ? "bg-white dark:bg-[#0d111d] border-primary/50 shadow-xl shadow-primary/10"
+                : "bg-white dark:bg-[#0d111d] border-slate-200 dark:border-white/[0.08]"
+            }`}
+          >
+            <div>
+              <h2 class="text-xl font-bold text-slate-900 dark:text-white">{plan.name}</h2>
+              <p class="text-sm text-slate-500 dark:text-slate-400 mt-2">{plan.description}</p>
+
+              <div class="my-6 flex items-baseline gap-2">
+                <span class="text-4xl font-black text-slate-900 dark:text-white tracking-tight">
+                  {plan.price}
+                </span>
+                <span class="text-xs font-mono text-slate-500 dark:text-slate-400">
+                  {plan.period}
+                </span>
+              </div>
+
+              <ul class="space-y-3 text-sm text-slate-700 dark:text-slate-300 mb-8">
+                {plan.features.map((feat) => (
+                  <li class="flex items-center gap-2.5">
+                    <i data-lucide="check" class="w-4 h-4 text-primary shrink-0"></i>
+                    <span>{feat}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <a
+              href={plan.href}
+              class={`w-full inline-flex items-center justify-center px-5 py-3 rounded-xl text-sm font-bold transition ${
+                plan.highlighted
+                  ? "bg-primary hover:bg-orange-600 text-white shadow-md shadow-primary/20"
+                  : "bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-900 dark:text-white"
+              }`}
+            >
+              {plan.cta}
+            </a>
+          </div>
+        ))}
+      </div>
+    </div>
+  </main>
+
+  <Footer />
+</BaseLayout>

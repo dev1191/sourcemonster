@@ -13,6 +13,9 @@ export interface SiteSettingsMap {
   seo_default_title: string;
   seo_default_description: string;
   footer_copyright: string;
+  legal_terms_html?: string;
+  legal_privacy_html?: string;
+  legal_refund_html?: string;
   backup_email?: string;
   backup_frequency?: string;
   backup_cron_secret?: string;
@@ -31,6 +34,9 @@ export const DEFAULT_SITE_SETTINGS: SiteSettingsMap = {
   seo_default_description:
     "Source Monster is a premium digital task force of elite freelancers. We deliver high-performance web development, alpha UI/UX design, and aggressive digital growth strategies.",
   footer_copyright: "© 2026 Source Monster. All rights reserved.",
+  legal_terms_html: "",
+  legal_privacy_html: "",
+  legal_refund_html: "",
   backup_email: "contact@sourcemonster.in",
   backup_frequency: "daily",
   backup_cron_secret: "sm_cron_backup_secret_key",

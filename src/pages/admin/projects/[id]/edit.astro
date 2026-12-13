@@ -185,6 +185,7 @@ if (Astro.request.method === "POST") {
 
     successMessage = "Project updated successfully!";
   } catch (err: any) {
+    console.error("Update project failed:", err);
     logger.error("Update project failed:", err, { projectId: id });
     errorMessage = err?.message || "Failed to update project.";
   }

@@ -68,11 +68,13 @@ export async function getAllAdminAddons(selectedProductId?: string): Promise<Add
       mediaRecord: media,
     })
     .from(productAddons)
+    .leftJoin(products, eq(productAddons.productId, products.id))
     .leftJoin(products, eq(productAddons.projectId, products.id))
     .leftJoin(media, eq(productAddons.thumbnailMediaId, media.id))
     .orderBy(desc(productAddons.sortOrder), desc(productAddons.createdAt));
 
   return result
+    .filter((r) => (!selectedProductId ? true : r.addon.productId === selectedProductId))
     .filter((r) => (!selectedProductId ? true : r.addon.projectId === selectedProductId))
     .map(({ addon, product, mediaRecord }) => ({
       id: addon.id,
@@ -114,6 +116,7 @@ export async function getAddonById(id: string): Promise<AddonDetail | null> {
       mediaRecord: media,
     })
     .from(productAddons)
+    .leftJoin(products, eq(productAddons.productId, products.id))
     .leftJoin(products, eq(productAddons.projectId, products.id))
     .leftJoin(media, eq(productAddons.thumbnailMediaId, media.id))
     .where(eq(productAddons.id, id))
@@ -141,6 +144,7 @@ export async function getAddonById(id: string): Promise<AddonDetail | null> {
 
   return {
     id: record.addon.id,
+    productId: record.addon.productId,
     projectId: record.addon.projectId,
     productId: record.addon.projectId,
     title: record.addon.name,
