@@ -70,13 +70,13 @@ const sortOrder = product?.sortOrder ?? 0;
       <Button
         type="submit"
         variant="primary"
-        size="md"
+        size="default"
         icon={isEdit ? "save" : "plus"}
         class="w-full"
       >
-        {isEdit ? "Save Changes" : "Create Product"}
+        {isEdit ? "Save Changes" : "Create Project"}
       </Button>
-      <Button href="/admin/products" variant="secondary" size="md" class="w-full text-center">
+      <Button href="/admin/projects" variant="outline" size="default" class="w-full text-center">
         Cancel
       </Button>
     </div>
