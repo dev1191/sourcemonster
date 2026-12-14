@@ -10,7 +10,6 @@ import {
   ProjectCover,
   ProjectGallery,
   ProjectNavTabs,
-  ProjectAddons,
   ProjectChangelogs,
   ProjectSidebar,
 } from "../../components/projects";
@@ -28,37 +27,50 @@ if (!data) {
   return new Response(null, { status: 404, statusText: "Not Found" });
 }
 
-const { project, thumbnailUrl, galleryItems, addons, changelogs = [], pricingPlans = [] } = data;
-const pageTitle = project.seoTitle?.trim() || `${project.title} | SourceMonster`;
-const pageDescription = project.seoDescription?.trim() || project.shortDescription?.trim() || "";
+const {
+  project,
+  thumbnailUrl,
+  galleryItems,
+  addons,
+  changelogs = [],
+  pricingPlans = [],
+} = data;
+const pageTitle =
+  project.seoTitle?.trim() || `${project.title} | SourceMonster`;
+const pageDescription =
+  project.seoDescription?.trim() || project.shortDescription?.trim() || "";
 
 // Determine latest update timestamp
 const latestChangelog = changelogs.length > 0 ? changelogs[0] : null;
 const lastUpdatedDate = latestChangelog?.createdAt || project.updatedAt;
 
 // Direct WhatsApp link for instant customization request
-const whatsappMessage = encodeURIComponent(`Hello SourceMonster, I am interested in customizing "${project.title}".`);
+const whatsappMessage = encodeURIComponent(
+  `Hello SourceMonster, I am interested in customizing "${project.title}".`,
+);
 const whatsappUrl = `https://wa.me/918607248802?text=${whatsappMessage}`;
 
 // JSON-LD structured data for Google Search rich snippets
 const structuredData = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
-  "name": project.title,
-  "description": pageDescription,
-  "applicationCategory": "DeveloperApplication",
-  "operatingSystem": "All",
-  "url": Astro.url.href,
-  ...(thumbnailUrl ? { "image": thumbnailUrl } : {}),
-  ...(project.version ? { "softwareVersion": project.version } : {}),
-  ...(project.codecanyonUrl ? {
-    "offers": {
-      "@type": "Offer",
-      "url": project.codecanyonUrl,
-      "priceCurrency": "USD",
-      "availability": "https://schema.org/InStock",
-    }
-  } : {}),
+  name: project.title,
+  description: pageDescription,
+  applicationCategory: "DeveloperApplication",
+  operatingSystem: "All",
+  url: Astro.url.href,
+  ...(thumbnailUrl ? { image: thumbnailUrl } : {}),
+  ...(project.version ? { softwareVersion: project.version } : {}),
+  ...(project.codecanyonUrl
+    ? {
+        offers: {
+          "@type": "Offer",
+          url: project.codecanyonUrl,
+          priceCurrency: "USD",
+          availability: "https://schema.org/InStock",
+        },
+      }
+    : {}),
 };
 ---
 
@@ -70,14 +82,13 @@ const structuredData = {
 >
   <!-- Schema.org Product / Software Rich Snippet -->
   <script type="application/ld+json" set:html={toJsonLd(structuredData)} />
-
   <Navbar />
 
   <main class="pt-28 pb-24 min-h-screen bg-slate-50 dark:bg-[#070913] text-slate-900 dark:text-slate-100 transition-colors duration-200">
     <!-- Hero Header & Stats Section -->
     <ProjectHero
       product={project}
-      addonsCount={addons.length}
+      addons={addons}
       changelogsCount={changelogs.length}
       lastUpdatedDate={lastUpdatedDate}
     />
@@ -85,7 +96,6 @@ const structuredData = {
     <!-- Main Content & Sticky Conversion Dock -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-        
         <!-- Left Column: Media Showcase & Rich Details (8 cols) -->
         <div class="lg:col-span-8 space-y-10">
           <!-- Focused Top Showcase / Project Cover Preview -->
@@ -106,7 +116,10 @@ const structuredData = {
           />
 
           <!-- Section: Architectural Overview -->
-          <section id="overview" class="bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-10 shadow-xl">
+          <section
+            id="overview"
+            class="bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-10 shadow-xl"
+          >
             <div class="flex items-center gap-3 pb-5 mb-6 border-b border-slate-200 dark:border-slate-800">
               <span class="p-2.5 rounded-2xl bg-primary/10 text-primary">
                 <i data-lucide="layers" class="w-6 h-6"></i>
@@ -115,7 +128,9 @@ const structuredData = {
                 <h2 class="text-2xl font-black font-heading text-slate-900 dark:text-white tracking-tight">
                   Architectural Overview
                 </h2>
-                <p class="text-xs text-slate-500 font-mono">System breakdown &amp; core capabilities</p>
+                <p class="text-xs text-slate-500 font-mono">
+                  System breakdown &amp; core capabilities
+                </p>
               </div>
             </div>
 
@@ -126,7 +141,10 @@ const structuredData = {
 
           <!-- Section: Key Capabilities -->
           {project.features && (
-            <section id="features" class="bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-10 shadow-xl">
+            <section
+              id="features"
+              class="bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-10 shadow-xl"
+            >
               <div class="flex items-center gap-3 pb-5 mb-6 border-b border-slate-200 dark:border-slate-800">
                 <span class="p-2.5 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
                   <i data-lucide="check-circle-2" class="w-6 h-6"></i>
@@ -135,12 +153,17 @@ const structuredData = {
                   <h2 class="text-2xl font-black font-heading text-slate-900 dark:text-white tracking-tight">
                     Key Capabilities &amp; Features
                   </h2>
-                  <p class="text-xs text-slate-500 font-mono">Highlights &amp; performance specs</p>
+                  <p class="text-xs text-slate-500 font-mono">
+                    Highlights &amp; performance specs
+                  </p>
                 </div>
               </div>
 
               {typeof project.features === "string" ? (
-                <Prose class="text-sm sm:text-base text-slate-700 dark:text-slate-300 max-w-none" set:html={sanitizeHtmlContent(project.features)} />
+                <Prose
+                  class="text-sm sm:text-base text-slate-700 dark:text-slate-300 max-w-none"
+                  set:html={sanitizeHtmlContent(project.features)}
+                />
               ) : Array.isArray(project.features) ? (
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {project.features.map((feature: any) => (
@@ -148,16 +171,16 @@ const structuredData = {
                       <div class="p-1 rounded-full bg-primary/10 text-primary shrink-0 mt-0.5">
                         <i data-lucide="check" class="w-4 h-4"></i>
                       </div>
-                      <span class="text-sm text-slate-800 dark:text-slate-200 leading-relaxed font-medium" set:html={sanitizeHtmlContent(feature)} />
+                      <span
+                        class="text-sm text-slate-800 dark:text-slate-200 leading-relaxed font-medium"
+                        set:html={sanitizeHtmlContent(feature)}
+                      />
                     </div>
                   ))}
                 </div>
               ) : null}
             </section>
           )}
-
-          <!-- Section: Companion Modules & Add-ons -->
-          <ProjectAddons addons={addons} />
 
           <!-- Section: Visual Gallery & Screenshots (after Companion Add-ons) -->
           <ProjectGallery
@@ -167,7 +190,10 @@ const structuredData = {
           />
 
           <!-- Section: Version History & Changelogs -->
-          <ProjectChangelogs productVersion={project.version} changelogs={changelogs} />
+          <ProjectChangelogs
+            productVersion={project.version}
+            changelogs={changelogs}
+          />
         </div>
 
         <!-- Right Column: Sticky Conversion Dock (4 cols) -->
@@ -179,12 +205,14 @@ const structuredData = {
             whatsappUrl={whatsappUrl}
           />
         </div>
-
       </div>
 
       {/* 3-Tier Direct Pricing Plans (if configured in Admin) */}
       {pricingPlans.length > 0 && (
-        <section id="pricing" class="mt-20 pt-16 border-t border-slate-200 dark:border-white/[0.08]">
+        <section
+          id="pricing"
+          class="mt-20 pt-16 border-t border-slate-200 dark:border-white/[0.08]"
+        >
           <div class="text-center max-w-2xl mx-auto mb-12">
             <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-semibold bg-primary/10 text-primary border border-primary/20 mb-3">
               Licensing &amp; Launch Packages
@@ -193,16 +221,21 @@ const structuredData = {
               Choose Your Package
             </h2>
             <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-3">
-              Purchase directly on our website with instant access, or choose a full launch &amp; setup package.
+              Purchase directly on our website with instant access, or choose a
+              full launch &amp; setup package.
             </p>
           </div>
 
-          <div class={`grid grid-cols-1 gap-6 ${pricingPlans.length === 2 ? "md:grid-cols-2 max-w-4xl mx-auto" : pricingPlans.length >= 3 ? "md:grid-cols-3" : "max-w-md mx-auto"}`}>
+          <div
+            class={`grid grid-cols-1 gap-6 ${pricingPlans.length === 2 ? "md:grid-cols-2 max-w-4xl mx-auto" : pricingPlans.length >= 3 ? "md:grid-cols-3" : "max-w-md mx-auto"}`}
+          >
             {pricingPlans.map((plan) => {
               const regPrice = Number(plan.price);
               const discPrice = plan.salePrice ? Number(plan.salePrice) : null;
-              const hasDisc = discPrice !== null && !isNaN(discPrice) && discPrice < regPrice;
-              const finalPrice = hasDisc && discPrice !== null ? discPrice : regPrice;
+              const hasDisc =
+                discPrice !== null && !isNaN(discPrice) && discPrice < regPrice;
+              const finalPrice =
+                hasDisc && discPrice !== null ? discPrice : regPrice;
 
               return (
                 <div
@@ -219,9 +252,13 @@ const structuredData = {
                   )}
 
                   <div>
-                    <h3 class="text-xl font-bold text-slate-900 dark:text-white">{plan.name}</h3>
+                    <h3 class="text-xl font-bold text-slate-900 dark:text-white">
+                      {plan.name}
+                    </h3>
                     {plan.subtitle && (
-                      <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">{plan.subtitle}</p>
+                      <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                        {plan.subtitle}
+                      </p>
                     )}
 
                     <div class="my-6 flex items-baseline gap-2.5 flex-wrap">
@@ -234,7 +271,11 @@ const structuredData = {
                             ${regPrice.toFixed(2).replace(/\.00$/, "")}
                           </span>
                           <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-[10px] font-mono font-bold">
-                            Save {Math.round(((regPrice - finalPrice) / regPrice) * 100)}%
+                            Save{" "}
+                            {Math.round(
+                              ((regPrice - finalPrice) / regPrice) * 100,
+                            )}
+                            %
                           </span>
                         </>
                       )}
@@ -244,7 +285,10 @@ const structuredData = {
                       <ul class="space-y-2.5 text-sm text-slate-700 dark:text-slate-300 mb-8">
                         {plan.features.map((feat) => (
                           <li class="flex items-start gap-2.5">
-                            <i data-lucide="check" class="w-4 h-4 text-primary shrink-0 mt-0.5"></i>
+                            <i
+                              data-lucide="check"
+                              class="w-4 h-4 text-primary shrink-0 mt-0.5"
+                            ></i>
                             <span>{feat}</span>
                           </li>
                         ))}
@@ -264,7 +308,9 @@ const structuredData = {
                     }`}
                   >
                     <i data-lucide="credit-card" class="w-4 h-4"></i>
-                    <span>Buy Now — ${finalPrice.toFixed(2).replace(/\.00$/, "")}</span>
+                    <span>
+                      Buy Now — ${finalPrice.toFixed(2).replace(/\.00$/, "")}
+                    </span>
                   </button>
                 </div>
               );
