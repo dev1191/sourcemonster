@@ -57,18 +57,22 @@ export function PaddleCheckoutButton({
         (paddleEnv || import.meta.env.PUBLIC_PADDLE_ENV) === "production"
           ? "production"
           : "sandbox";
-      const token = paddleClientToken || import.meta.env.PUBLIC_PADDLE_CLIENT_TOKEN || "";
+      const token = (paddleClientToken || import.meta.env.PUBLIC_PADDLE_CLIENT_TOKEN || "").trim();
       if (!token) {
         console.warn("PUBLIC_PADDLE_CLIENT_TOKEN is not set in .env");
         window.location.href = "/#contact";
         return;
       }
 
-      if (env === "sandbox") {
-        window.Paddle?.Environment?.set("sandbox");
+      if (!(window as any).__paddleInitialized) {
+        if (env === "sandbox") {
+          window.Paddle?.Environment?.set("sandbox");
+        }
+        window.Paddle?.Initialize?.({ token });
+        (window as any).__paddleInitialized = true;
       }
-      window.Paddle?.Initialize?.({ token });
 
+      console.log("[Paddle] Opening checkout:", { env, priceId: priceId.trim() });
       window.Paddle?.Checkout?.open({
         items: [{ priceId: priceId.trim(), quantity: 1 }],
       });
