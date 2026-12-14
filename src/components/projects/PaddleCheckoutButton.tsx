@@ -70,7 +70,7 @@ export function PaddleCheckoutButton({
       window.Paddle?.Initialize?.({ token });
 
       window.Paddle?.Checkout?.open({
-        items: [{ priceId, quantity: 1 }],
+        items: [{ priceId: priceId.trim(), quantity: 1 }],
       });
     } catch (err) {
       console.error("Paddle checkout error:", err);
