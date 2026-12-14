@@ -25,8 +25,8 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   let eventData: any;
+  const paddle = getPaddleClient();
   try {
-    const paddle = getPaddleClient();
     eventData = await paddle.webhooks.unmarshal(rawBody, secret, signature);
   } catch (err) {
     logger.warn("Invalid Paddle webhook signature", { error: String(err) });
@@ -39,7 +39,18 @@ export const POST: APIRoute = async ({ request }) => {
   try {
     if (eventData.eventType === EventName.TransactionCompleted) {
       const tx = eventData.data;
-      const customerEmail = tx.customer?.email || "";
+      let customerEmail = tx.customer?.email || "";
+      if (!customerEmail && tx.customerId) {
+        try {
+          const customer = await paddle.customers.get(tx.customerId);
+          customerEmail = customer.email || "";
+        } catch (custErr) {
+          logger.warn("Could not fetch Paddle customer email", {
+            customerId: tx.customerId,
+            error: String(custErr),
+          });
+        }
+      }
       const priceId = tx.items?.[0]?.price?.id || "";
 
       let productTitle = "Your SourceMonster Purchase";
