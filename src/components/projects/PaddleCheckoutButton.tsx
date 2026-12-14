@@ -57,9 +57,13 @@ export function PaddleCheckoutButton({
         (paddleEnv || import.meta.env.PUBLIC_PADDLE_ENV) === "production"
           ? "production"
           : "sandbox";
-      const token = (paddleClientToken || import.meta.env.PUBLIC_PADDLE_CLIENT_TOKEN || "").trim();
+      const token = (
+        paddleClientToken ||
+        import.meta.env.PUBLIC_PADDLE_CLIENT_TOKEN ||
+        ""
+      ).trim();
       if (!token) {
-        console.warn("PUBLIC_PADDLE_CLIENT_TOKEN is not set in .env");
+        // console.warn("PUBLIC_PADDLE_CLIENT_TOKEN is not set in .env");
         window.location.href = "/#contact";
         return;
       }
@@ -72,7 +76,6 @@ export function PaddleCheckoutButton({
         (window as any).__paddleInitialized = true;
       }
 
-      console.log("[Paddle] Opening checkout:", { env, priceId: priceId.trim() });
       window.Paddle?.Checkout?.open({
         items: [{ priceId: priceId.trim(), quantity: 1 }],
       });

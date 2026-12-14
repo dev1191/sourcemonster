@@ -14,7 +14,7 @@ const contactEmail = process.env.CONTACT_EMAIL || "contact@sourcemonster.in";
 export const POST: APIRoute = async ({ request }) => {
   const rawBody = await request.text();
   const signature = request.headers.get("paddle-signature") || "";
-  const secret = process.env.PADDLE_WEBHOOK_SECRET || "";
+  const secret = (process.env.PADDLE_WEBHOOK_SECRET || "").trim();
 
   if (!secret || !signature) {
     logger.warn("Missing Paddle webhook secret or signature header");
