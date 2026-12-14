@@ -9,7 +9,6 @@ export { default as HtmlEditor } from "./HtmlEditor.astro";
 export { default as DatePicker } from "./DatePicker.astro";
 export { default as InputLabel } from "./InputLabel.astro";
 export { default as ThemeToggle } from "../ui/ThemeToggle.astro";
-export { Toaster, toast } from "../ui/toast";
 
 // Starwind Dialog primitives
 export {

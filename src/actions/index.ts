@@ -1,6 +1,8 @@
-import { defineAction } from "astro:actions";
+import { ActionError, defineAction } from "astro:actions";
+import { z } from "zod";
 import { Resend } from "resend";
-import { captureLead } from "../services";
+import { captureLead, syncProjectPricingPlans } from "../services";
+import { updateSiteSettings } from "../lib/settings";
 import { leadSubmissionSchema, escapeHtml } from "../lib/validation/lead";
 
 const resendApiKey =
@@ -131,4 +133,86 @@ export const server = {
       };
     },
   }),
+
+  /** Admin-only mutations. Called from React islands via `actions.admin.*`. */
+  admin: {
+    savePricingPlans: defineAction({
+      accept: "json",
+      input: z.object({
+        projectId: z.string().trim().min(1),
+        plans: z
+          .array(
+            z.object({
+              name: z.string().trim().min(1, "Plan name is required").max(80),
+              subtitle: z.string().trim().max(160).optional(),
+              price: z.string().trim().min(1, "Price is required").max(20),
+              salePrice: z.string().trim().max(20).optional(),
+              paddlePriceId: z.string().trim().max(120).optional(),
+              features: z.array(z.string().trim().min(1)).max(40).default([]),
+              isPopular: z.boolean().default(false),
+            }),
+          )
+          .max(12),
+      }),
+
+      handler: async ({ projectId, plans }, context) => {
+        if (!context.locals.adminUser) {
+          throw new ActionError({
+            code: "UNAUTHORIZED",
+            message: "You must be signed in as an admin to change pricing.",
+          });
+        }
+
+        await syncProjectPricingPlans(projectId, plans);
+        return { success: true, count: plans.length };
+      },
+    }),
+
+    saveLegalPages: defineAction({
+      accept: "form",
+      input: z.object({
+        legal_terms_html: z.string().optional().default(""),
+        legal_privacy_html: z.string().optional().default(""),
+        legal_refund_html: z.string().optional().default(""),
+        legal_support_html: z.string().optional().default(""),
+        legal_maintenance_html: z.string().optional().default(""),
+      }),
+      handler: async (input, context) => {
+        if (!context.locals.adminUser) {
+          throw new ActionError({
+            code: "UNAUTHORIZED",
+            message: "You must be signed in as an admin.",
+          });
+        }
+        await updateSiteSettings(input);
+        return { success: true };
+      },
+    }),
+
+    saveSiteSettings: defineAction({
+      accept: "form",
+      input: z.object({
+        site_name: z.string().trim().min(1, "Site name is required"),
+        contact_email: z.string().trim().email("Valid email required"),
+        contact_phone: z.string().trim().optional().default(""),
+        whatsapp_number: z.string().trim().optional().default(""),
+        social_twitter: z.string().trim().optional().default(""),
+        social_github: z.string().trim().optional().default(""),
+        social_linkedin: z.string().trim().optional().default(""),
+        seo_default_title: z.string().trim().optional().default(""),
+        seo_default_description: z.string().trim().optional().default(""),
+        footer_copyright: z.string().trim().optional().default(""),
+      }),
+      handler: async (input, context) => {
+        if (!context.locals.adminUser) {
+          throw new ActionError({
+            code: "UNAUTHORIZED",
+            message: "You must be signed in as an admin.",
+          });
+        }
+        await updateSiteSettings(input);
+        return { success: true };
+      },
+    }),
+  },
 };

@@ -1,0 +1,50 @@
+---
+import { Image } from "astro:assets";
+import logoLight from "../assets/images/source-monster-logo-light.png";
+import logoTransparent from "../assets/images/source-monster-logo-transparent.png";
+import logoDark from "../assets/images/source-monster-logo-dark.png";
+
+interface Props {
+  /** Rendered height in px. Width follows the source aspect ratio. */
+  height?: number;
+  /** `transparent` is the cut-out mark used on the public site. */
+  variant?: "light" | "transparent";
+  alt?: string;
+  /** Sizing / hover classes, e.g. "h-8 w-auto group-hover:scale-105". */
+  class?: string;
+  loading?: "eager" | "lazy";
+}
+
+const {
+  height = 40,
+  variant = "light",
+  alt = "SourceMonster",
+  class: className = "",
+  loading = "eager",
+} = Astro.props;
+
+const lightSrc = variant === "transparent" ? logoTransparent : logoLight;
+---
+
+{/*
+  Both variants are generated at 1x/2x by astro:assets, so the browser never
+  downloads the ~480 KB source PNG to paint a 40px logo.
+*/}
+<Image
+  src={lightSrc}
+  alt={alt}
+  height={height}
+  densities={[1, 2]}
+  loading={loading}
+  decoding="async"
+  class:list={["object-contain dark:hidden", className]}
+/>
+<Image
+  src={logoDark}
+  alt={alt}
+  height={height}
+  densities={[1, 2]}
+  loading={loading}
+  decoding="async"
+  class:list={["hidden object-contain dark:block", className]}
+/>

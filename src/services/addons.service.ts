@@ -142,9 +142,8 @@ export async function getAddonById(id: string): Promise<AddonDetail | null> {
 
   return {
     id: record.addon.id,
-    productId: record.addon.productId,
-    projectId: record.addon.projectId,
     productId: record.addon.projectId,
+    projectId: record.addon.projectId,
     title: record.addon.name,
     name: record.addon.name,
     description: record.addon.description,

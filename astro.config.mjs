@@ -1,6 +1,6 @@
 import tailwindcss from "@tailwindcss/vite";
 import react from "@astrojs/react";
-import { defineConfig, passthroughImageService } from 'astro/config';
+import { defineConfig } from 'astro/config';
 import node from "@astrojs/node";
 
 // https://astro.build/config
@@ -12,10 +12,7 @@ export default defineConfig({
     mode: 'standalone',
   }),
   security: {
-    checkOrigin: false,
-  },
-  image: {
-    service: passthroughImageService(),
+    checkOrigin: true,
   },
   vite: {
     plugins: [tailwindcss()],

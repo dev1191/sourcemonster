@@ -8,7 +8,7 @@
 @custom-variant data-ready (&:where([data-ready], [data-ready] *));
 
 @theme {
-  --color-primary: #FF9E1B;
+  --color-primary: #FF4D1C;
   --color-primary-hover: #E6890E;
   --color-primary-light: #FFF3E0;
 
@@ -109,7 +109,7 @@
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  --primary: #FF9E1B;
+  --primary: #FF4D1C;
   --primary-foreground: oklch(0.985 0 0);
   --primary-accent: #e03e10;
   --secondary: #00BDE6;
@@ -159,7 +159,7 @@
   --card-foreground: oklch(0.985 0 0);
   --popover: oklch(0.205 0 0);
   --popover-foreground: oklch(0.985 0 0);
-  --primary: #FF9E1B;
+  --primary: #FF4D1C;
   --primary-foreground: oklch(0.205 0 0);
   --primary-accent: #ff6a42;
   --secondary: #00BDE6;
@@ -214,4 +214,28 @@
   html {
     @apply font-sans;
   }
+}
+
+/* Card treatment shared by marketing / legal / pricing pages.
+   Previously lived in the legacy public/css/main.css that was loaded twice. */
+.lume-card {
+  background: rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(226, 232, 240, 0.8);
+  border-radius: 1.5rem;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dark .lume-card {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.04) 0%,
+    rgba(255, 255, 255, 0.01) 100%
+  );
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5);
+}
+
+.dark .lume-card:hover {
+  border-color: rgba(255, 77, 28, 0.4);
+  transform: translateY(-2px);
 }

@@ -1,239 +1,227 @@
 ---
-import logoImg from "../../assets/images/source-monster-logo-light.png";
-import logo2Img from "../../assets/images/source-monster-logo-dark.png";
 import { ConfirmDialog } from "@/components/ui";
-import {
-  Sidebar,
-  SidebarHeader,
-  SidebarContent,
-  SidebarFooter,
-  SidebarGroup,
-  SidebarGroupLabel,
-  SidebarGroupContent,
-  SidebarMenu,
-  SidebarMenuItem,
-  SidebarMenuButton,
-  SidebarMenuSub,
-  SidebarMenuSubItem,
-  SidebarMenuSubButton,
-  SidebarRail,
-} from "@/components/ui/sidebar";
+import Logo from "../Logo.astro";
+import AdminNav from "./AdminNav.astro";
 
 interface Props {
-  activeNav?: string;
-  user?: {
-    id: string;
-    email: string;
-    name?: string | null;
-  } | null;
+	activeNav?: string;
+	user?: {
+		id: string;
+		email: string;
+		name?: string | null;
+	} | null;
 }
 
 const { activeNav = "dashboard", user } = Astro.props;
-const currentPath = Astro.url.pathname;
-const isProjectActive = activeNav === "projects" || activeNav === "products" || activeNav === "addons" || currentPath.startsWith("/admin/projects") || currentPath.startsWith("/admin/products");
 ---
 
-<Sidebar collapsible="icon" class="border-r border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-900/95 transition-colors duration-200">
-  <!-- Brand Logo Header -->
-  <SidebarHeader class="p-4 border-b border-slate-200 dark:border-slate-800">
-    <div class="flex items-center justify-between">
-      <a href="/admin" class="flex items-center gap-2" title="Admin Dashboard">
-        <img src={logoImg.src} alt="SourceMonster" class="h-8 w-auto object-contain dark:hidden" />
-        <img src={logo2Img.src} alt="SourceMonster" class="h-8 w-auto object-contain hidden dark:block" />
-      </a>
-      <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 font-mono group-data-[collapsible=icon]:hidden">
-        Admin
-      </span>
-    </div>
-  </SidebarHeader>
+<!-- Desktop sidebar (in-flow, collapses to icon rail) -->
+<aside
+	id="admin-sidebar"
+	data-collapsed="false"
+	class="group sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-slate-200 bg-white transition-[width] duration-200 data-[collapsed=true]:w-[4.5rem] md:flex dark:border-slate-800 dark:bg-slate-900/95"
+>
+	<div class="flex h-full min-h-0 flex-col">
+		<!-- Brand -->
+		<div class="flex h-[4.25rem] shrink-0 items-center justify-between gap-2 border-b border-slate-200 px-4 dark:border-slate-800">
+			<a href="/admin" class="flex items-center gap-2" title="Admin Dashboard">
+				<Logo height={32} class="w-auto group-data-[collapsed=true]:hidden" />
+				<span
+					class="hidden h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-xs font-black text-primary group-data-[collapsed=true]:flex"
+				>
+					SM
+				</span>
+			</a>
+			<span
+				class="rounded border border-primary/20 bg-primary/10 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-primary group-data-[collapsed=true]:hidden"
+			>
+				Admin
+			</span>
+		</div>
 
-  <!-- Navigation Content -->
-  <SidebarContent class="p-3">
-    <SidebarGroup>
-      <SidebarGroupLabel class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold px-2 mb-1 group-data-[collapsible=icon]:hidden">
-        Management
-      </SidebarGroupLabel>
-      <SidebarGroupContent>
-        <SidebarMenu>
-          <!-- Dashboard -->
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              href="/admin"
-              isActive={activeNav === "dashboard" && currentPath === "/admin"}
-            >
-              <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
-              <span>Dashboard</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
+		<!-- Nav -->
+		<div class="min-h-0 flex-1 overflow-y-auto p-3">
+			<AdminNav activeNav={activeNav} />
+		</div>
 
-          <!-- Projects & Add-ons Dropdown Menu -->
-          <SidebarMenuItem>
-            <details open={isProjectActive} class="group/prod w-full">
-              <summary
-                class={`flex w-full items-center justify-between gap-3 overflow-hidden rounded-md p-2.5 text-left text-sm font-medium transition-all cursor-pointer list-none select-none [&::-webkit-details-marker]:hidden ring-sidebar-outline outline-hidden focus-visible:ring-2 ${
-                  isProjectActive
-                    ? "bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white font-semibold"
-                    : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white"
-                }`}
-                data-sidebar="menu-button"
-                data-active={isProjectActive}
-              >
-                <span class="flex items-center gap-3 min-w-0">
-                  <i data-lucide="folder-kanban" class="w-4 h-4 shrink-0 text-slate-400 group-hover/prod:text-slate-900 dark:group-hover/prod:text-white"></i>
-                  <span class="truncate group-data-[collapsible=icon]:hidden">Projects</span>
-                </span>
-                <i
-                  data-lucide="chevron-down"
-                  class="w-3.5 h-3.5 shrink-0 transition-transform duration-200 group-open/prod:rotate-180 opacity-70 group-data-[collapsible=icon]:hidden"
-                ></i>
-              </summary>
+		<!-- Footer -->
+		<div class="shrink-0 space-y-2 border-t border-slate-200 p-3 dark:border-slate-800">
+			<a
+				href="/"
+				target="_blank"
+				class="flex items-center justify-between rounded-lg px-3 py-2 text-xs text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/40 dark:hover:text-white group-data-[collapsed=true]:justify-center group-data-[collapsed=true]:px-1"
+				title="View Live Site"
+			>
+				<span class="flex items-center gap-2 group-data-[collapsed=true]:hidden">
+					<i data-lucide="external-link" class="w-3.5 h-3.5 shrink-0"></i>
+					<span>View Live Site</span>
+				</span>
+				<i
+					data-lucide="external-link"
+					class="hidden w-3.5 h-3.5 shrink-0 group-data-[collapsed=true]:block"
+				></i>
+			</a>
 
-              <SidebarMenuSub class="mt-1 space-y-1">
-                <SidebarMenuSubItem>
-                  <SidebarMenuSubButton
-                    href="/admin/projects"
-                    isActive={currentPath === "/admin/projects" || currentPath === "/admin/products"}
-                  >
-                    <i data-lucide="list" class="w-3.5 h-3.5 shrink-0"></i>
-                    <span>All Projects</span>
-                  </SidebarMenuSubButton>
-                </SidebarMenuSubItem>
+			<div
+				class="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 p-2.5 dark:border-slate-800/60 dark:bg-slate-950/60 group-data-[collapsed=true]:justify-center group-data-[collapsed=true]:bg-transparent group-data-[collapsed=true]:border-transparent group-data-[collapsed=true]:p-0"
+			>
+				<div class="overflow-hidden pr-2 group-data-[collapsed=true]:hidden">
+					<div class="truncate text-xs font-semibold text-slate-900 dark:text-white">
+						{user?.name || "Administrator"}
+					</div>
+					<div class="truncate text-[11px] text-slate-500 dark:text-slate-400">
+						{user?.email || "admin@sourcemonster.in"}
+					</div>
+				</div>
+				<ConfirmDialog
+					title="Sign Out"
+					description="Are you sure you want to end your administrative session?"
+					confirmText="Sign Out"
+					confirmVariant="destructive"
+					confirmIcon="log-out"
+					icon="log-out"
+					formAction="/admin/logout"
+					formMethod="POST"
+				>
+					<button
+						slot="trigger"
+						type="button"
+						title="Logout"
+						class="cursor-pointer rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-500/10 hover:text-rose-500"
+					>
+						<i data-lucide="log-out" class="w-4 h-4 shrink-0"></i>
+					</button>
+				</ConfirmDialog>
+			</div>
+		</div>
+	</div>
+</aside>
 
-                <SidebarMenuSubItem>
-                  <SidebarMenuSubButton
-                    href="/admin/projects/new"
-                    isActive={currentPath === "/admin/projects/new" || currentPath === "/admin/products/new"}
-                  >
-                    <i data-lucide="plus-circle" class="w-3.5 h-3.5 shrink-0"></i>
-                    <span>Add New Project</span>
-                  </SidebarMenuSubButton>
-                </SidebarMenuSubItem>
+<!-- Mobile off-canvas navigation -->
+<div
+	id="admin-mobile-nav"
+	class="fixed inset-0 z-50 hidden md:hidden"
+	aria-hidden="true"
+>
+	<div
+		data-admin-nav-backdrop
+		class="absolute inset-0 bg-slate-950/60 backdrop-blur-sm"
+	></div>
 
-                <SidebarMenuSubItem>
-                  <SidebarMenuSubButton
-                    href="/admin/projects/addons"
-                    isActive={currentPath.startsWith("/admin/projects/addons") || currentPath.startsWith("/admin/products/addons") || activeNav === "addons"}
-                  >
-                    <i data-lucide="puzzle" class="w-3.5 h-3.5 shrink-0"></i>
-                    <span>Project Add-ons</span>
-                  </SidebarMenuSubButton>
-                </SidebarMenuSubItem>
-              </SidebarMenuSub>
-            </details>
-          </SidebarMenuItem>
+	<div
+		data-admin-nav-panel
+		role="dialog"
+		aria-modal="true"
+		aria-label="Admin navigation"
+		class="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] -translate-x-full flex-col bg-white shadow-2xl transition-transform duration-200 dark:bg-slate-900"
+	>
+		<div class="flex h-[4.25rem] shrink-0 items-center justify-between border-b border-slate-200 px-4 dark:border-slate-800">
+			<a href="/admin" class="flex items-center gap-2" title="Admin Dashboard">
+				<Logo height={32} class="w-auto" />
+			</a>
+			<button
+				type="button"
+				data-admin-nav-close
+				class="cursor-pointer rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+				aria-label="Close navigation"
+			>
+				<i data-lucide="x" class="w-5 h-5"></i>
+			</button>
+		</div>
 
-          <!-- Leads -->
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              href="/admin/leads"
-              isActive={activeNav === "leads"}
-            >
-              <i data-lucide="inbox" class="w-4 h-4 shrink-0"></i>
-              <span>Leads &amp; Inquiries</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
+		<div class="min-h-0 flex-1 overflow-y-auto p-3">
+			<AdminNav activeNav={activeNav} />
+		</div>
 
-          <!-- Services -->
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              href="/admin/services"
-              isActive={activeNav === "services"}
-            >
-              <i data-lucide="layers" class="w-4 h-4 shrink-0"></i>
-              <span>Services</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
+		<div class="shrink-0 border-t border-slate-200 p-3 dark:border-slate-800">
+			<div class="mb-2 flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-2.5 dark:border-slate-800/60 dark:bg-slate-950/60">
+				<div class="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-tr from-primary to-orange-500 text-xs font-black text-white">
+					{(user?.name || "A")[0].toUpperCase()}
+				</div>
+				<div class="min-w-0">
+					<div class="truncate text-xs font-semibold text-slate-900 dark:text-white">
+						{user?.name || "Administrator"}
+					</div>
+					<div class="truncate text-[11px] text-slate-500 dark:text-slate-400">
+						{user?.email || "admin@sourcemonster.in"}
+					</div>
+				</div>
+			</div>
 
-          <!-- Testimonials -->
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              href="/admin/testimonials"
-              isActive={activeNav === "testimonials"}
-            >
-              <i data-lucide="message-circle" class="w-4 h-4 shrink-0"></i>
-              <span>Testimonials</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
+			<form action="/admin/logout" method="POST">
+				<button
+					type="submit"
+					class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-rose-500/20 bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-600 transition hover:bg-rose-500/20 dark:text-rose-400"
+				>
+					<i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+					<span>Sign Out</span>
+				</button>
+			</form>
+		</div>
+	</div>
+</div>
 
-          <!-- FAQs -->
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              href="/admin/faqs"
-              isActive={activeNav === "faqs"}
-            >
-              <i data-lucide="help-circle" class="w-4 h-4 shrink-0"></i>
-              <span>FAQs</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
+<script>
+	const STORAGE_KEY = "sm:admin-sidebar-collapsed";
+	const desktopSidebar = document.getElementById("admin-sidebar");
 
-          <!-- Legal Pages -->
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              href="/admin/legal"
-              isActive={activeNav === "legal"}
-            >
-              <i data-lucide="file-text" class="w-4 h-4 shrink-0"></i>
-              <span>Legal Pages</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
+	const setCollapsed = (collapsed: boolean) => {
+		desktopSidebar?.setAttribute("data-collapsed", String(collapsed));
+		try {
+			localStorage.setItem(STORAGE_KEY, collapsed ? "1" : "0");
+		} catch {
+			// storage can be blocked; ignore
+		}
+	};
 
-          <!-- Site Settings -->
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              href="/admin/settings"
-              isActive={activeNav === "settings"}
-            >
-              <i data-lucide="sliders" class="w-4 h-4 shrink-0"></i>
-              <span>Site Settings</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
-      </SidebarGroupContent>
-    </SidebarGroup>
-  </SidebarContent>
+	if (desktopSidebar) {
+		try {
+			setCollapsed(localStorage.getItem(STORAGE_KEY) === "1");
+		} catch {
+			// ignore
+		}
 
-  <!-- Sidebar Footer -->
-  <SidebarFooter class="p-3 border-t border-slate-200 dark:border-slate-800/80 space-y-2">
-    <a
-      href="/"
-      target="_blank"
-      class="flex items-center justify-between px-3 py-2 text-xs text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/40 transition group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-1"
-      title="View Live Site"
-    >
-      <span class="flex items-center gap-2 group-data-[collapsible=icon]:hidden">
-        <i data-lucide="external-link" class="w-3.5 h-3.5 shrink-0"></i>
-        <span>View Live Site</span>
-      </span>
-      <i data-lucide="external-link" class="w-3.5 h-3.5 shrink-0 hidden group-data-[collapsible=icon]:block"></i>
-      <i data-lucide="chevron-right" class="w-3.5 h-3.5 opacity-50 shrink-0 group-data-[collapsible=icon]:hidden"></i>
-    </a>
+		document.querySelectorAll("[data-admin-sidebar-toggle]").forEach((button) => {
+			button.addEventListener("click", () => {
+				setCollapsed(desktopSidebar.getAttribute("data-collapsed") !== "true");
+			});
+		});
+	}
 
-    <div class="p-2.5 bg-slate-50 dark:bg-slate-950/60 rounded-xl border border-slate-200 dark:border-slate-800/60 flex items-center justify-between group-data-[collapsible=icon]:p-1 group-data-[collapsible=icon]:justify-center">
-      <div class="overflow-hidden pr-2 group-data-[collapsible=icon]:hidden">
-        <div class="text-xs font-semibold text-slate-900 dark:text-white truncate">{user?.name || "Administrator"}</div>
-        <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">{user?.email || "admin@sourcemonster.in"}</div>
-      </div>
-      <ConfirmDialog
-        title="Sign Out"
-        description="Are you sure you want to end your administrative session?"
-        confirmText="Sign Out"
-        confirmVariant="destructive"
-        confirmIcon="log-out"
-        icon="log-out"
-        formAction="/admin/logout"
-        formMethod="POST"
-      >
-        <button
-          slot="trigger"
-          type="button"
-          title="Logout"
-          class="p-1.5 text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 rounded-lg transition cursor-pointer"
-        >
-          <i data-lucide="log-out" class="w-4 h-4 shrink-0"></i>
-        </button>
-      </ConfirmDialog>
-    </div>
-  </SidebarFooter>
+	const mobileNav = document.getElementById("admin-mobile-nav");
+	const mobilePanel = mobileNav?.querySelector<HTMLElement>("[data-admin-nav-panel]");
 
-  <SidebarRail />
-</Sidebar>
+	const openMobileNav = () => {
+		if (!mobileNav || !mobilePanel) return;
+		mobileNav.classList.remove("hidden");
+		mobileNav.setAttribute("aria-hidden", "false");
+		document.body.classList.add("overflow-hidden");
+		requestAnimationFrame(() => mobilePanel.classList.remove("-translate-x-full"));
+	};
+
+	const closeMobileNav = () => {
+		if (!mobileNav || !mobilePanel) return;
+		mobilePanel.classList.add("-translate-x-full");
+		mobileNav.setAttribute("aria-hidden", "true");
+		document.body.classList.remove("overflow-hidden");
+		window.setTimeout(() => mobileNav.classList.add("hidden"), 200);
+	};
+
+	document.querySelectorAll("[data-admin-nav-open]").forEach((button) => {
+		button.addEventListener("click", openMobileNav);
+	});
+	document.querySelectorAll("[data-admin-nav-close]").forEach((button) => {
+		button.addEventListener("click", closeMobileNav);
+	});
+	mobileNav
+		?.querySelector("[data-admin-nav-backdrop]")
+		?.addEventListener("click", closeMobileNav);
+	mobileNav?.querySelectorAll("a").forEach((link) => {
+		link.addEventListener("click", closeMobileNav);
+	});
+	document.addEventListener("keydown", (event) => {
+		if (event.key === "Escape" && mobileNav && !mobileNav.classList.contains("hidden")) {
+			closeMobileNav();
+		}
+	});
+</script>

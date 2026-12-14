@@ -101,8 +101,11 @@ const filterTabs = ["All", ...allTags];
                   <img
                     src={p.thumbnailUrl}
                     alt={p.title}
+                    width="1200"
+                    height="800"
                     class="w-full h-full object-cover group-hover/thumb:scale-105 transition-transform duration-500"
                     loading="lazy"
+                    decoding="async"
                   />
                 ) : (
                   <div class="w-full h-full flex flex-col items-center justify-center text-slate-400 dark:text-slate-600">
@@ -235,9 +238,8 @@ const filterTabs = ["All", ...allTags];
   </main>
 
   <Footer />
-</BaseLayout>
 
-<script is:inline>
+<script>
   document.addEventListener('DOMContentLoaded', () => {
     const filterButtons = document.querySelectorAll('.project-filter-btn');
     const projectCards = document.querySelectorAll('.project-card');
@@ -269,3 +271,4 @@ const filterTabs = ["All", ...allTags];
     });
   });
 </script>
+</BaseLayout>

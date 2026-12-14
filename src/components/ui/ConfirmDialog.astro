@@ -1,6 +1,7 @@
 ---
 import Button from "./Button.astro";
 import { cn } from "../../lib/utils";
+import { uid } from "../../lib/uid";
 
 interface Props {
   title?: string;
@@ -47,7 +48,7 @@ const {
 
 const hasCustomTrigger = Astro.slots.has("trigger");
 const hasFormFields = Astro.slots.has("form-fields");
-const dialogId = `confirm-dialog-${Math.random().toString(36).slice(2, 9)}`;
+const dialogId = uid("confirm-dialog");
 ---
 
 <div class={className} data-confirm-dialog-wrapper>

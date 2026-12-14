@@ -5,8 +5,6 @@ import AdminSidebar from "@/components/admin/AdminSidebar.astro";
 import faviconIco from "../assets/images/favicon.ico";
 import favicon32 from "../assets/images/favicon-32x32.png";
 import appleTouchIcon from "../assets/images/apple-touch-icon-180x180.png";
-import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
-import { Toaster } from "@/components/ui/toast";
 
 interface Props {
   title?: string;
@@ -41,28 +39,25 @@ const user = Astro.locals.adminUser;
       (function () {
         try {
           const t = localStorage.getItem("theme");
-          if (t === "light") {
-            document.documentElement.classList.remove("dark");
-          } else {
+          if (t === "dark" || (!t && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
             document.documentElement.classList.add("dark");
+          } else {
+            document.documentElement.classList.remove("dark");
           }
         } catch (e) {}
       })();
     </script>
-    <!-- Lucide icons -->
-    <script is:inline src="https://unpkg.com/lucide@latest"></script>
+    <!-- Lucide icons: bundled from npm, no CDN -->
+    <script>
+      import "../scripts/icons";
+    </script>
   </head>
-  <body class="h-full bg-slate-50 dark:bg-[#030712] font-sans antialiased text-slate-800 dark:text-slate-200 transition-colors duration-200">
-    <SidebarProvider
-      defaultOpen={true}
-      persistOpen={true}
-      persistenceStorage="localStorage"
-    >
-      <!-- Starwind Admin Sidebar (Desktop sidebar + auto Mobile Sheet drawer) -->
+  <body class="min-h-screen bg-slate-50 dark:bg-[#030712] font-sans antialiased text-slate-800 dark:text-slate-200 transition-colors duration-200">
+    <div class="flex min-h-screen w-full">
+      <!-- Admin Sidebar (desktop rail + mobile off-canvas) -->
       <AdminSidebar activeNav={activeNav} user={user} />
 
-      <!-- Inset wraps header & main content -->
-      <SidebarInset class="flex flex-col min-w-0 min-h-screen bg-slate-100/70 dark:bg-[#030712] transition-colors duration-200">
+      <div class="flex min-w-0 flex-1 flex-col">
         <!-- Admin Header -->
         <AdminHeader activeNav={activeNav} user={user} />
 
@@ -72,18 +67,7 @@ const user = Astro.locals.adminUser;
             <slot />
           </div>
         </main>
-      </SidebarInset>
-    </SidebarProvider>
-
-    <!-- Starwind Floating Toast Viewport -->
-    <Toaster position="bottom-right" />
-
-    <script is:inline>
-      document.addEventListener("DOMContentLoaded", () => {
-        if (typeof lucide !== "undefined") {
-          lucide.createIcons();
-        }
-      });
-    </script>
+      </div>
+    </div>
   </body>
 </html>

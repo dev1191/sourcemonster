@@ -50,7 +50,24 @@ export const onRequest = defineMiddleware(async (context, next) => {
       });
     }
 
-    return await next();
+    const response = await next();
+
+    if (
+      context.request.method === "GET" &&
+      !isAdminRoute &&
+      !isAdminApiRoute &&
+      !pathname.startsWith("/api/") &&
+      !pathname.startsWith("/_actions/") &&
+      response.status === 200 &&
+      !response.headers.has("Cache-Control")
+    ) {
+      response.headers.set(
+        "Cache-Control",
+        "public, s-maxage=60, stale-while-revalidate=300"
+      );
+    }
+
+    return response;
   } catch (error) {
     logger.error(`[Server Error] Unhandled exception on ${context.request.method} ${pathname}`, error, {
       url: context.url.href,

@@ -1,7 +1,6 @@
 ---
 import ThemeToggle from "@/components/ui/ThemeToggle.astro";
-import logoLight from "../assets/images/source-monster-logo-transparent.png";
-import logoDark from "../assets/images/source-monster-logo-dark.png";
+import Logo from "./Logo.astro";
 
 interface Props {
   dark?: boolean;
@@ -20,15 +19,11 @@ const isProjectsActive = pathname.startsWith("/projects") || pathname.startsWith
     >
       <!-- Brand Logo / Wordmark -->
       <a href="/" class="flex items-center gap-2 group cursor-pointer" title="SourceMonster Home">
-        <img
-          src={logoLight.src}
+        <Logo
+          variant="transparent"
+          height={44}
           alt="Source Monster"
-          class="h-11 sm:h-12 w-auto group-hover:scale-105 transition-transform dark:hidden"
-        />
-        <img
-          src={logoDark.src}
-          alt="Source Monster"
-          class="h-11 sm:h-12 w-auto group-hover:scale-105 transition-transform hidden dark:block"
+          class="w-auto group-hover:scale-105 transition-transform"
         />
       </a>
 
@@ -146,7 +141,7 @@ const isProjectsActive = pathname.startsWith("/projects") || pathname.startsWith
   </div>
 </header>
 
-<script is:inline>
+<script>
   const menuToggle = document.getElementById('menu-toggle');
   const mobileMenu = document.getElementById('mobile-menu');
   const menuIcon = document.querySelector('.menu-icon');

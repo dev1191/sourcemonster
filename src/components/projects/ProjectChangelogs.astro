@@ -1,6 +1,7 @@
 ---
 import type { ProductChangeLog } from "../../lib/db/schema/products";
 import Prose from "../ui/Prose.astro";
+import { sanitizeHtmlContent } from "../../lib/sanitize";
 
 interface Props {
   productVersion?: string | null;
@@ -56,7 +57,7 @@ if (!changelogs || changelogs.length === 0) return null;
             </span>
           </div>
 
-          <Prose class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 max-w-none" set:html={log.content} />
+          <Prose class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 max-w-none" set:html={sanitizeHtmlContent(log.content)} />
         </div>
       </div>
     ))}

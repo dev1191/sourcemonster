@@ -5,7 +5,6 @@ import { Button, Toast, ConfirmDialog } from "../../../../components/ui";
 import { Card, CardHeader, CardTitle, CardContent } from "../../../../components/ui/card";
 import { Input } from "../../../../components/ui/input";
 import { Textarea } from "../../../../components/ui/textarea";
-import { Checkbox } from "../../../../components/ui/checkbox";
 
 const { id } = Astro.params;
 
@@ -186,20 +185,20 @@ if (Astro.request.method === "POST") {
 
         <!-- Published status -->
         <div class="pt-2">
-          <div class="flex items-center gap-3">
-            <Checkbox
+          <label class="flex items-start gap-3 cursor-pointer select-none">
+            <input
+              type="checkbox"
               id="isPublished"
               name="isPublished"
               value="on"
               checked={Boolean(faq.isPublished)}
-              defaultChecked={Boolean(faq.isPublished)}
-              variant="primary"
+              class="mt-0.5 w-4 h-4 rounded text-primary bg-white dark:bg-slate-950 border-slate-300 dark:border-slate-700 focus:ring-primary cursor-pointer"
             />
-            <label for="isPublished" class="cursor-pointer select-none">
-              <span class="text-sm font-semibold text-slate-900 dark:text-white">Published</span>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400">Make this question visible to visitors on the website.</p>
-            </label>
-          </div>
+            <span>
+              <span class="block text-sm font-semibold text-slate-900 dark:text-white">Published</span>
+              <span class="block text-[11px] text-slate-500 dark:text-slate-400">Make this question visible to visitors on the website.</span>
+            </span>
+          </label>
         </div>
       </CardContent>
     </Card>

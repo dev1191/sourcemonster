@@ -19,7 +19,6 @@ import {
   ProjectMediaUpload,
   ProjectSidebarStatus,
   ProjectLinksVersion,
-  ProjectPricingPlans,
   ProjectSeoSection,
   ProjectChangelogsManager,
   ProjectAddonsManager,
@@ -122,6 +121,7 @@ if (Astro.request.method === "POST") {
     }
 
     const parsed = parseProjectFormData(formData);
+    (parsed as any).pricingPlans = undefined;
     const version = parsed.version;
 
     const thumbnailFile = formData.get("thumbnail") as File | null;
@@ -259,7 +259,6 @@ const { project, thumbnailUrl: currentThumbnailUrl, galleryItems, changelogs = [
     <div class="lg:col-span-8 space-y-8 min-w-0">
       <ProjectGeneralInfo product={project} />
       <ProjectFeaturesTech product={project} />
-      <ProjectPricingPlans pricingPlans={pricingPlans} />
       <ProjectMediaUpload
         currentThumbnailUrl={currentThumbnailUrl}
         galleryItems={galleryItems}

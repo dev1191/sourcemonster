@@ -1,0 +1,83 @@
+import * as React from "react";
+import { Button } from "@/components/ui/button";
+
+declare global {
+  interface Window {
+    Paddle?: {
+      Environment?: { set: (env: "sandbox" | "production") => void };
+      Initialize?: (opts: { token: string }) => void;
+      Checkout?: {
+        open: (opts: { items: Array<{ priceId: string; quantity: number }> }) => void;
+      };
+    };
+  }
+}
+
+interface PaddleCheckoutButtonProps {
+  priceId?: string | null;
+  label: string;
+  variant?: "default" | "secondary" | "outline";
+  className?: string;
+}
+
+export function PaddleCheckoutButton({
+  priceId,
+  label,
+  variant = "default",
+  className = "",
+}: PaddleCheckoutButtonProps) {
+  const [loading, setLoading] = React.useState(false);
+
+  const handleCheckout = async () => {
+    if (!priceId) {
+      window.location.href = "/#contact";
+      return;
+    }
+
+    setLoading(true);
+    try {
+      if (!window.Paddle) {
+        await new Promise<void>((resolve, reject) => {
+          const script = document.createElement("script");
+          script.src = "https://cdn.paddle.com/paddle/v2/paddle.js";
+          script.async = true;
+          script.onload = () => resolve();
+          script.onerror = () => reject(new Error("Failed to load Paddle.js"));
+          document.head.appendChild(script);
+        });
+      }
+
+      const env =
+        import.meta.env.PUBLIC_PADDLE_ENV === "production" ? "production" : "sandbox";
+      const token = import.meta.env.PUBLIC_PADDLE_CLIENT_TOKEN || "";
+
+      if (env === "sandbox") {
+        window.Paddle?.Environment?.set("sandbox");
+      }
+      if (token) {
+        window.Paddle?.Initialize?.({ token });
+      }
+
+      window.Paddle?.Checkout?.open({
+        items: [{ priceId, quantity: 1 }],
+      });
+    } catch (err) {
+      console.error("Paddle checkout error:", err);
+      window.location.href = "/#contact";
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <Button
+      type="button"
+      variant={variant}
+      disabled={loading}
+      onClick={handleCheckout}
+      className={className}
+    >
+      {loading ? "Opening Checkout..." : label}
+    </Button>
+  );
+}

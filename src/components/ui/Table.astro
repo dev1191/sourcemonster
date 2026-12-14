@@ -1,6 +1,7 @@
 ---
 import type { HTMLAttributes } from "astro/types";
 import { Table as StarwindTable } from "./table";
+import { uid } from "../../lib/uid";
 import {
   Pagination,
   PaginationContent,
@@ -91,7 +92,7 @@ const {
   ...rest
 } = Astro.props;
 
-const tableId = `tbl-${Math.random().toString(36).substring(2, 9)}`;
+const tableId = uid("tbl");
 
 const hasCustomEmpty = Astro.slots.has("empty");
 const hasToolbarSlot = Astro.slots.has("toolbar");

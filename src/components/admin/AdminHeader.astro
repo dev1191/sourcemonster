@@ -1,8 +1,6 @@
 ---
-import logoImg from "../../assets/images/source-monster-logo-light.png";
-import logo2Img from "../../assets/images/source-monster-logo-dark.png";
+import Logo from "../Logo.astro";
 import ThemeToggle from "@/components/ui/ThemeToggle.astro";
-import { SidebarTrigger } from "@/components/ui/sidebar";
 
 interface Props {
   activeNav?: string;
@@ -19,14 +17,16 @@ const { activeNav = "dashboard", user } = Astro.props;
 <!-- Mobile Top Header Bar -->
 <header class="md:hidden flex items-center justify-between px-4 py-3 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 transition-colors duration-200">
   <div class="flex items-center gap-2">
-    <SidebarTrigger
-      size="icon-sm"
-      variant="ghost"
-      class="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-    />
+    <button
+      type="button"
+      data-admin-nav-open
+      class="cursor-pointer rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+      aria-label="Open navigation"
+    >
+      <i data-lucide="menu" class="w-5 h-5"></i>
+    </button>
     <a href="/admin" class="flex items-center gap-2">
-      <img src={logoImg.src} alt="SourceMonster" class="h-7 w-auto dark:hidden" />
-      <img src={logo2Img.src} alt="SourceMonster" class="h-7 w-auto hidden dark:block" />
+      <Logo height={28} class="w-auto" />
     </a>
   </div>
   <div class="flex items-center gap-2">
@@ -41,11 +41,15 @@ const { activeNav = "dashboard", user } = Astro.props;
 <header class="sticky top-0 z-20 hidden md:flex items-center justify-between px-6 lg:px-8 py-3.5 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800/80 shadow-xs">
   <!-- Sidebar Trigger & Breadcrumbs -->
   <div class="flex items-center gap-3">
-    <SidebarTrigger
-      size="icon-sm"
-      variant="ghost"
-      class="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg"
-    />
+    <button
+      type="button"
+      data-admin-sidebar-toggle
+      class="cursor-pointer rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+      aria-label="Toggle sidebar"
+      title="Toggle sidebar"
+    >
+      <i data-lucide="panel-left" class="w-4 h-4"></i>
+    </button>
     <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
       <span class="font-medium text-slate-700 dark:text-slate-300">Admin Control Center</span>
       <span class="text-slate-300 dark:text-slate-700">/</span>

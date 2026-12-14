@@ -1,5 +1,6 @@
 ---
 import type { HTMLAttributes } from "astro/types";
+import { uid } from "../../lib/uid";
 
 interface Props extends Omit<HTMLAttributes<"input">, "size"> {
   id?: string;
@@ -24,7 +25,7 @@ interface Props extends Omit<HTMLAttributes<"input">, "size"> {
 }
 
 const {
-  id = `datepicker-${Math.random().toString(36).substring(2, 9)}`,
+  id = uid("datepicker"),
   name,
   label,
   value = "",

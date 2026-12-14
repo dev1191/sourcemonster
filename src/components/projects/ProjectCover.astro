@@ -76,6 +76,7 @@ const fancyboxSlides = allShowcaseImages.map((img, idx) => ({
           src={coverImage}
           alt={product.title}
           class="w-full h-auto max-h-[540px] object-contain transition-transform duration-500 group-hover:scale-[1.01]"
+          decoding="async"
         />
         <div class="absolute inset-0 bg-slate-950/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-none">
           <span class="px-4 py-2 rounded-full bg-slate-900/85 backdrop-blur-md text-white text-xs font-semibold flex items-center gap-2 shadow-xl border border-white/20">

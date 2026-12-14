@@ -1,6 +1,7 @@
 ---
+import { actions } from "astro:actions";
 import AdminLayout from "../../../layouts/AdminLayout.astro";
-import { getSiteSettings, updateSiteSettings } from "../../../lib/settings";
+import { getSiteSettings } from "../../../lib/settings";
 import {
   Card,
   CardHeader,
@@ -9,28 +10,9 @@ import {
 } from "../../../components/ui/card";
 import { Button, Toast, HtmlEditor } from "../../../components/ui";
 
-let successMessage = "";
-let errorMessage = "";
-
-if (Astro.request.method === "POST") {
-  try {
-    const formData = await Astro.request.formData();
-
-    await updateSiteSettings({
-      legal_terms_html: formData.get("legal_terms_html")?.toString() ?? "",
-      legal_privacy_html: formData.get("legal_privacy_html")?.toString() ?? "",
-      legal_refund_html: formData.get("legal_refund_html")?.toString() ?? "",
-      legal_support_html: formData.get("legal_support_html")?.toString() ?? "",
-      legal_maintenance_html:
-        formData.get("legal_maintenance_html")?.toString() ?? "",
-    });
-
-    successMessage = "Legal pages updated successfully!";
-  } catch (err) {
-    console.error("Failed to update legal pages:", err);
-    errorMessage = "Failed to save legal pages. Please try again.";
-  }
-}
+const result = Astro.getActionResult(actions.admin.saveLegalPages);
+const successMessage = result?.data?.success ? "Legal pages updated successfully!" : "";
+const errorMessage = result?.error ? result.error.message || "Failed to save legal pages." : "";
 
 const settings = await getSiteSettings();
 ---

@@ -1,15 +1,13 @@
 ---
 import "@/styles/main.css";
-import { Image } from "astro:assets";
-import logoImg from "../../assets/images/source-monster-logo-light.png";
-import logo2Img from "../../assets/images/source-monster-logo-dark.png";
+import Logo from "../../components/Logo.astro";
 import { eq } from "drizzle-orm";
 import { db } from "../../lib/db";
 import { adminUsers } from "../../lib/db/schema";
 import { verifyPassword } from "../../lib/auth/password";
 import { createAdminSession } from "../../lib/auth/session";
 import { setSessionCookie } from "../../lib/auth/cookies";
-import { Button, Toast, Toaster } from "../../components/ui";
+import { Button, Toast } from "../../components/ui";
 import ThemeToggle from "@/components/ui/ThemeToggle.astro";
 import { Input } from "../../components/ui/input";
 
@@ -73,10 +71,10 @@ if (Astro.request.method === "POST") {
       (function () {
         try {
           const t = localStorage.getItem("theme");
-          if (t === "light") {
-            document.documentElement.classList.remove("dark");
-          } else {
+          if (t === "dark" || (!t && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
             document.documentElement.classList.add("dark");
+          } else {
+            document.documentElement.classList.remove("dark");
           }
         } catch (e) {}
       })();
@@ -114,16 +112,7 @@ if (Astro.request.method === "POST") {
             class="inline-flex items-center justify-center mb-4 transition-transform hover:scale-105"
             title="SourceMonster Home"
           >
-            <Image
-              src={logoImg}
-              alt="SourceMonster Logo"
-              class="h-12 w-auto object-contain dark:hidden"
-            />
-            <Image
-              src={logo2Img}
-              alt="SourceMonster Logo"
-              class="h-12 w-auto object-contain hidden dark:block"
-            />
+            <Logo height={48} alt="SourceMonster Logo" class="w-auto" />
           </a>
           <h1
             class="text-2xl font-black tracking-tight text-slate-900 dark:text-white"
@@ -202,6 +191,5 @@ if (Astro.request.method === "POST") {
         </div>
       </div>
     </div>
-    <Toaster position="bottom-right" />
   </body>
 </html>
