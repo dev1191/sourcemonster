@@ -18,6 +18,8 @@ declare global {
 interface PaddleCheckoutButtonProps {
   priceId?: string | null;
   label: string;
+  paddleEnv?: string;
+  paddleClientToken?: string;
   variant?: "default" | "secondary" | "outline";
   className?: string;
 }
@@ -25,6 +27,8 @@ interface PaddleCheckoutButtonProps {
 export function PaddleCheckoutButton({
   priceId,
   label,
+  paddleEnv,
+  paddleClientToken,
   variant = "default",
   className = "",
 }: PaddleCheckoutButtonProps) {
@@ -50,10 +54,10 @@ export function PaddleCheckoutButton({
       }
 
       const env =
-        import.meta.env.PUBLIC_PADDLE_ENV === "production"
+        (paddleEnv || import.meta.env.PUBLIC_PADDLE_ENV) === "production"
           ? "production"
           : "sandbox";
-      const token = import.meta.env.PUBLIC_PADDLE_CLIENT_TOKEN || "";
+      const token = paddleClientToken || import.meta.env.PUBLIC_PADDLE_CLIENT_TOKEN || "";
       if (!token) {
         console.warn("PUBLIC_PADDLE_CLIENT_TOKEN is not set in .env");
         window.location.href = "/#contact";

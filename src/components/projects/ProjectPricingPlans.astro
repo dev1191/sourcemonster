@@ -8,6 +8,8 @@ interface Props {
 }
 
 const { projectTitle, pricingPlans = [] } = Astro.props;
+const paddleEnv = process.env.PUBLIC_PADDLE_ENV || import.meta.env.PUBLIC_PADDLE_ENV || "sandbox";
+const paddleClientToken = process.env.PUBLIC_PADDLE_CLIENT_TOKEN || import.meta.env.PUBLIC_PADDLE_CLIENT_TOKEN || "";
 ---
 
 {pricingPlans.length > 0 && (
@@ -87,6 +89,8 @@ const { projectTitle, pricingPlans = [] } = Astro.props;
             <PaddleCheckoutButton
               client:load
               priceId={plan.paddlePriceId}
+              paddleEnv={paddleEnv}
+              paddleClientToken={paddleClientToken}
               label={`Buy Now — $${finalPrice.toFixed(2).replace(/\.00$/, "")}`}
               variant={plan.isPopular ? "default" : "secondary"}
               className={`w-full py-6 rounded-full text-sm font-bold cursor-pointer ${
