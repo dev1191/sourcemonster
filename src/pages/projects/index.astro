@@ -194,17 +194,13 @@ const filterTabs = ["All", ...allTags];
                       </div>
                     )}
 
-                    {p.codecanyonUrl && (
-                      <a
-                        href={p.codecanyonUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="px-5 py-2.5 bg-primary hover:bg-orange-600 text-white rounded-full text-xs font-semibold shadow-md shadow-primary/25 hover:shadow-primary/40 transition flex items-center gap-2"
-                      >
-                        <i data-lucide="shopping-cart" class="w-3.5 h-3.5"></i>
-                        <span>Get Code</span>
-                      </a>
-                    )}
+                    <a
+                      href={`/projects/${p.slug}#pricing`}
+                      class="px-5 py-2.5 bg-primary hover:bg-orange-600 text-white rounded-full text-xs font-semibold shadow-md shadow-primary/25 hover:shadow-primary/40 transition flex items-center gap-2"
+                    >
+                      <i data-lucide="credit-card" class="w-3.5 h-3.5"></i>
+                      <span>Buy Direct</span>
+                    </a>
                   </div>
                 </div>
               </div>
