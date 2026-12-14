@@ -1,0 +1,103 @@
+---
+import type { ProjectPricingPlan } from "../../lib/db/schema/projects";
+import { PaddleCheckoutButton } from "./PaddleCheckoutButton";
+
+interface Props {
+  projectTitle: string;
+  pricingPlans?: ProjectPricingPlan[];
+}
+
+const { projectTitle, pricingPlans = [] } = Astro.props;
+---
+
+{pricingPlans.length > 0 && (
+  <section id="pricing" class="mt-20 pt-16 border-t border-slate-200 dark:border-white/[0.08]">
+    <div class="text-center max-w-2xl mx-auto mb-12">
+      <h2 class="text-2xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
+        Choose Your Package
+      </h2>
+      <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-3">
+        Purchase directly on our website with instant access, or choose a full launch &amp; setup package.
+      </p>
+    </div>
+
+    <div
+      class={`grid grid-cols-1 gap-6 ${
+        pricingPlans.length === 2
+          ? "md:grid-cols-2 max-w-4xl mx-auto"
+          : pricingPlans.length >= 3
+            ? "md:grid-cols-3"
+            : "max-w-md mx-auto"
+      }`}
+    >
+      {pricingPlans.map((plan) => {
+        const regPrice = Number(plan.price);
+        const discPrice = plan.salePrice ? Number(plan.salePrice) : null;
+        const hasDisc = discPrice !== null && !isNaN(discPrice) && discPrice < regPrice;
+        const finalPrice = hasDisc && discPrice !== null ? discPrice : regPrice;
+
+        return (
+          <div
+            class={`lume-card rounded-3xl p-7 flex flex-col justify-between border transition-colors relative ${
+              plan.isPopular
+                ? "bg-white dark:bg-[#0d111d] border-primary/60 shadow-2xl shadow-primary/15"
+                : "bg-white dark:bg-[#0d111d] border-slate-200 dark:border-white/[0.08]"
+            }`}
+          >
+            {plan.isPopular && (
+              <span class="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-primary text-white text-xs font-semibold shadow-md">
+                Most popular
+              </span>
+            )}
+
+            <div>
+              <h3 class="text-xl font-bold text-slate-900 dark:text-white">{plan.name}</h3>
+              {plan.subtitle && (
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">{plan.subtitle}</p>
+              )}
+
+              <div class="my-6 flex items-baseline gap-2.5 flex-wrap">
+                <span class="text-4xl font-black text-slate-900 dark:text-white tracking-tight">
+                  ${finalPrice.toFixed(2).replace(/\.00$/, "")}
+                </span>
+                {hasDisc && (
+                  <>
+                    <span class="text-base font-mono text-slate-400 line-through">
+                      ${regPrice.toFixed(2).replace(/\.00$/, "")}
+                    </span>
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-[10px] font-mono font-bold">
+                      Save {Math.round(((regPrice - finalPrice) / regPrice) * 100)}%
+                    </span>
+                  </>
+                )}
+              </div>
+
+              {plan.features && plan.features.length > 0 && (
+                <ul class="space-y-2.5 text-sm text-slate-700 dark:text-slate-300 mb-8">
+                  {plan.features.map((feat) => (
+                    <li class="flex items-start gap-2.5">
+                      <i data-lucide="check" class="w-4 h-4 text-primary shrink-0 mt-0.5"></i>
+                      <span>{feat}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            <PaddleCheckoutButton
+              client:load
+              priceId={plan.paddlePriceId}
+              label={`Buy Now — $${finalPrice.toFixed(2).replace(/\.00$/, "")}`}
+              variant={plan.isPopular ? "default" : "secondary"}
+              className={`w-full py-6 rounded-full text-sm font-bold cursor-pointer ${
+                plan.isPopular
+                  ? "bg-primary hover:bg-orange-600 text-white shadow-lg shadow-primary/25"
+                  : ""
+              }`}
+            />
+          </div>
+        );
+      })}
+    </div>
+  </section>
+)}
