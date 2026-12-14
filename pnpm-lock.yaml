@@ -29,6 +29,9 @@ importers:
       '@fontsource-variable/geist':
         specifier: ^5.3.1
         version: 5.3.1
+      '@paddle/paddle-node-sdk':
+        specifier: ^3.13.0
+        version: 3.13.0
       '@tailwindcss/forms':
         specifier: ^0.5
         version: 0.5.11(tailwindcss@4.3.4)
@@ -1411,6 +1414,10 @@ packages:
 
   '@oslojs/encoding@1.1.0':
     resolution: {integrity: sha512-70wQhgYmndg4GCPxPPxPGevRKqTIJ2Nh4OkiMWmDAVYsTQ+Ta7Sq+rPevXyXGdzr30/qZBnyOalCszoMxlyldQ==}
+
+  '@paddle/paddle-node-sdk@3.13.0':
+    resolution: {integrity: sha512-+wj5i69R03vO4vTZeUXEql/wgCs9Sd8Ec48lOxmBaUBCewYJPMy7+UNwBg3rmcCh0/0aNZSy7rjNqub89dEnLg==}
+    engines: {node: '>=20'}
 
   '@rolldown/pluginutils@1.0.0-rc.3':
     resolution: {integrity: sha512-eybk3TjzzzV97Dlj5c+XrBFW57eTNhzod66y9HrBlzJ6NsCrWCp/2kaPS3K9wJmurBC0Tdw4yPjXKZqlznim3Q==}
@@ -4968,6 +4975,8 @@ snapshots:
   '@opentelemetry/api@1.9.1': {}
 
   '@oslojs/encoding@1.1.0': {}
+
+  '@paddle/paddle-node-sdk@3.13.0': {}
 
   '@rolldown/pluginutils@1.0.0-rc.3': {}
 
