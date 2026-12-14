@@ -7,7 +7,9 @@ declare global {
       Environment?: { set: (env: "sandbox" | "production") => void };
       Initialize?: (opts: { token: string }) => void;
       Checkout?: {
-        open: (opts: { items: Array<{ priceId: string; quantity: number }> }) => void;
+        open: (opts: {
+          items: Array<{ priceId: string; quantity: number }>;
+        }) => void;
       };
     };
   }
@@ -48,22 +50,26 @@ export function PaddleCheckoutButton({
       }
 
       const env =
-        import.meta.env.PUBLIC_PADDLE_ENV === "production" ? "production" : "sandbox";
+        import.meta.env.PUBLIC_PADDLE_ENV === "production"
+          ? "production"
+          : "sandbox";
       const token = import.meta.env.PUBLIC_PADDLE_CLIENT_TOKEN || "";
+      if (!token) {
+        console.warn("PUBLIC_PADDLE_CLIENT_TOKEN is not set in .env");
+        window.location.href = "/#contact";
+        return;
+      }
 
       if (env === "sandbox") {
         window.Paddle?.Environment?.set("sandbox");
       }
-      if (token) {
-        window.Paddle?.Initialize?.({ token });
-      }
+      window.Paddle?.Initialize?.({ token });
 
       window.Paddle?.Checkout?.open({
         items: [{ priceId, quantity: 1 }],
       });
     } catch (err) {
       console.error("Paddle checkout error:", err);
-      window.location.href = "/#contact";
     } finally {
       setLoading(false);
     }

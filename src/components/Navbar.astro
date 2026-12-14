@@ -8,6 +8,7 @@ interface Props {
 
 const pathname = Astro.url.pathname;
 const isProjectsActive = pathname.startsWith("/projects") || pathname.startsWith("/products");
+const isPricingActive = pathname.startsWith("/pricing");
 ---
 
 <!-- Floating Pill Navigation (Lume Agency Inspired) -->
@@ -51,6 +52,17 @@ const isProjectsActive = pathname.startsWith("/projects") || pathname.startsWith
           ]}
         >
           Projects
+        </a>
+        <a
+          href="/pricing"
+          class:list={[
+            "px-3.5 py-1.5 rounded-full transition-colors",
+            isPricingActive
+              ? "text-primary dark:text-primary font-semibold bg-primary/10"
+              : "hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.06]"
+          ]}
+        >
+          Pricing
         </a>
         <a
           href="/#workflow"
