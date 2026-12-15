@@ -95,8 +95,8 @@ const pageTitle = `Checkout — ${project.title} | SourceMonster`;
       </div>
 
       <div class="bg-white dark:bg-[#0d111d] border border-slate-200 dark:border-white/[0.08] rounded-3xl p-6 sm:p-8 shadow-xl">
-        <ClientOnly>
           <CheckoutForm
+            client:load
             projectId={project.id}
             priceId={priceId}
             amount={amount}
@@ -104,8 +104,7 @@ const pageTitle = `Checkout — ${project.title} | SourceMonster`;
             paddleClientToken={paddleClientToken}
             paddleEnv={paddleEnv}
           />
-        </ClientOnly>
-      </div>
+        </div>
 
       <div class="mt-10 flex flex-col items-center gap-4 text-center">
         <p className="text-xs text-slate-500 dark:text-slate-500">

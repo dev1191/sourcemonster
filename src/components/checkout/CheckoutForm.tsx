@@ -84,7 +84,7 @@ export function CheckoutForm({
   };
 
   return (
-    <form action={action} onSubmit={handleSubmit} className="space-y-5">
+    <form onSubmit={handleSubmit} className="space-y-5">
       {error && (
         <div className="rounded-lg bg-rose-50 p-4 border border-rose-200 text-rose-800 text-sm">
           {error}
