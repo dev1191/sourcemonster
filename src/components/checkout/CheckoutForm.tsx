@@ -220,16 +220,32 @@ function openPaddleCheckout(
 
   const paddleEnv = env === "production" ? "production" : "sandbox";
 
+  const thankYouUrl = `${window.location.origin}/thank-you?order=${encodeURIComponent(orderNumber)}`;
+  (window as any).__paddleThankYouUrl = thankYouUrl;
+
   if (!(window as any).__paddleInitialized) {
     if (paddleEnv === "sandbox") {
       window.Paddle.Environment?.set("sandbox");
     }
-    window.Paddle.Initialize({ token: clientToken });
+    window.Paddle.Initialize({
+      token: clientToken,
+      eventCallback: (event: any) => {
+        if (event?.name === "checkout.completed") {
+          (window as any).__paddleCompleted = true;
+        }
+        if (event?.name === "checkout.closed" && (window as any).__paddleCompleted) {
+          window.location.href = (window as any).__paddleThankYouUrl || "/thank-you";
+        }
+      },
+    });
     (window as any).__paddleInitialized = true;
   }
 
   window.Paddle.Checkout?.open({
     items: [{ priceId: priceId.trim(), quantity: 1 }],
+    settings: {
+      successUrl: thankYouUrl,
+    },
     ...(customerEmail
       ? {
           customer: {
