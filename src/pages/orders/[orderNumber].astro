@@ -1,0 +1,166 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Navbar from "../../components/Navbar.astro";
+import Footer from "../../components/Footer.astro";
+import { eq } from "drizzle-orm";
+import { db } from "../../lib/db";
+import { orders } from "../../lib/db/schema";
+
+const { orderNumber } = Astro.params;
+
+let order = null;
+let orderAmountDisplay = "";
+let orderCountryDisplay = "";
+let orderTransactionDisplay = "";
+let statusBadgeClass = "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-400";
+let statusLabel = "Unknown";
+
+if (orderNumber) {
+  const [found] = await db
+    .select()
+    .from(orders)
+    .where(eq(orders.orderNumber, orderNumber))
+    .limit(1);
+  order = found;
+}
+
+if (order) {
+  orderAmountDisplay = `${order.amount} ${order.currency}`;
+  orderCountryDisplay = order.customerCountry ? order.customerCountry : "-";
+  orderTransactionDisplay = order.paddleTransactionId
+    ? `Transaction: ${order.paddleTransactionId}`
+    : "";
+
+  if (order.status === "completed") {
+    statusBadgeClass = "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400";
+    statusLabel = "Completed";
+  } else if (order.status === "pending") {
+    statusBadgeClass = "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400";
+    statusLabel = "Pending";
+  } else if (order.status === "failed") {
+    statusBadgeClass = "bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-400";
+    statusLabel = "Failed";
+  }
+}
+
+const pageTitle = order
+  ? `Order ${order.orderNumber} | SourceMonster`
+  : "Order Not Found | SourceMonster";
+
+const showDownload =
+  order && order.status === "completed" && Boolean(order.downloadUrl);
+---
+
+<BaseLayout title={pageTitle}>
+  <Navbar />
+
+  <main class="pt-20 pb-24 min-h-screen bg-slate-50 dark:bg-[#070913]">
+    <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
+      {!order ? (
+        <div className="text-center py-20">
+          <h1 className="text-3xl font-black text-slate-900 dark:text-white mb-4">
+            Order Not Found
+          </h1>
+          <p className="text-slate-600 dark:text-slate-400">
+            We couldn't find an order with that number. Please check your email
+            for the correct order number.
+          </p>
+        </div>
+      ) : (
+        <div className="bg-white dark:bg-[#0d111d] border border-slate-200 dark:border-white/[0.08] rounded-3xl p-6 sm:p-8 shadow-xl">
+          <div className="flex items-center justify-between mb-8">
+            <div>
+              <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
+                Order #${order.orderNumber}
+              </h1>
+              <p className="text-slate-600 dark:text-slate-400">
+                ${new Date(order.createdAt).toLocaleDateString()}
+              </p>
+            </div>
+            <span className={`px-3 py-1 rounded-full text-xs font-bold ${statusBadgeClass}`}>
+              ${statusLabel}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+            <div className="p-4 bg-slate-50 dark:bg-slate-900/50 rounded-xl">
+              <p className="text-xs text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider mb-1">
+                Customer
+              </p>
+              <p className="text-slate-900 dark:text-white">${order.customerName}</p>
+              <p className="text-sm text-slate-600 dark:text-slate-400">
+                ${order.customerEmail}
+              </p>
+              <p className="text-sm text-slate-600 dark:text-slate-400">
+                ${order.customerWhatsApp}
+              </p>
+            </div>
+
+            <div className="p-4 bg-slate-50 dark:bg-slate-900/50 rounded-xl">
+              <p className="text-xs text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider mb-1">
+                Order Details
+              </p>
+              <p className="text-sm text-slate-600 dark:text-slate-400">
+                ${orderAmountDisplay}
+              </p>
+              <p className="text-sm text-slate-600 dark:text-slate-400">
+                ${orderCountryDisplay}
+              </p>
+              <p className="text-sm text-slate-600 dark:text-slate-400">
+                ${order.customerAddress}
+              </p>
+              <p className="text-sm text-slate-600 dark:text-slate-400">
+                ${orderTransactionDisplay}
+              </p>
+            </div>
+          </div>
+
+          {showDownload && (
+            <div className="bg-emerald-50 dark:bg-emerald-900/10 border border-emerald-200 dark:border-emerald-800/30 rounded-xl p-6 mb-8">
+              <h3 className="text-lg font-bold text-emerald-800 dark:text-emerald-300 mb-3">
+                📥 Your Download
+              </h3>
+              <p className="text-emerald-700 dark:text-emerald-400 text-sm mb-4">
+                Your purchase is ready. Click below to access your files:
+              </p>
+              <a
+                href={order.downloadUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg transition-colors"
+              >
+                Access Download
+              </a>
+            </div>
+          )}
+
+          {order.status === "pending" && (
+            <div className="bg-amber-50 dark:bg-amber-900/10 border border-amber-200 dark:border-amber-800/30 rounded-xl p-6 mb-8">
+              <h3 className="text-lg font-bold text-amber-800 dark:text-amber-300 mb-3">
+                ⏳ Payment Pending
+              </h3>
+              <p className="text-amber-700 dark:text-amber-400 text-sm">
+                Your payment is being processed. You'll receive an email with
+                download access once payment is confirmed.
+              </p>
+            </div>
+          )}
+
+          {order.status === "failed" && (
+            <div className="bg-rose-50 dark:bg-rose-900/10 border border-rose-200 dark:border-rose-800/30 rounded-xl p-6 mb-8">
+              <h3 className="text-lg font-bold text-rose-800 dark:text-rose-300 mb-3">
+                ❌ Payment Failed
+              </h3>
+              <p className="text-rose-700 dark:text-rose-400 text-sm">
+                Your payment could not be processed. Please try again or contact
+                support.
+              </p>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  </main>
+
+  <Footer />
+</BaseLayout>

@@ -7,6 +7,7 @@ import {
   projectPricingPlans,
   projects,
   paddleWebhookEvents,
+  orders,
 } from "../../../lib/db/schema";
 import { getPaddleClient } from "../../../lib/paddle";
 import { logger } from "../../../lib/logger";
@@ -113,68 +114,39 @@ export const POST: APIRoute = async ({ request }) => {
   try {
     if (eventData.eventType === EventName.TransactionCompleted) {
       const tx = eventData.data;
-      let customerEmail = tx.customer?.email || "";
-      if (!customerEmail && tx.customerId) {
-        try {
-          const customer = await paddle.customers.get(tx.customerId);
-          customerEmail = customer.email || "";
-        } catch (custErr) {
-          logger.warn("Could not fetch Paddle customer email", {
-            customerId: tx.customerId,
-            error: String(custErr),
-          });
-        }
-      }
+      const customerEmail = tx.customer?.email || "";
       const priceId = tx.items?.[0]?.price?.id || "";
-
-      let productTitle = "Your SourceMonster Purchase";
-      let downloadUrl = `${new URL(request.url).origin}/projects`;
-      let expectedPriceCents: number | null = null;
-
-      if (priceId) {
-        const [plan] = await db
-          .select({
-            planName: projectPricingPlans.name,
-            projectTitle: projects.title,
-            projectSlug: projects.slug,
-            planPrice: projectPricingPlans.price,
-          })
-          .from(projectPricingPlans)
-          .leftJoin(projects, eq(projectPricingPlans.projectId, projects.id))
-          .where(eq(projectPricingPlans.paddlePriceId, priceId))
-          .limit(1);
-
-        if (plan) {
-          productTitle = `${plan.projectTitle || "SourceMonster"} — ${plan.planName}`;
-          if (plan.projectSlug) {
-            downloadUrl = `${new URL(request.url).origin}/projects/${plan.projectSlug}`;
-          }
-          // Convert numeric price (e.g. 199.00) to cents for comparison
-          expectedPriceCents =
-            plan.planPrice !== null && plan.planPrice !== undefined
-              ? Number(plan.planPrice) * 100
-              : null;
-        }
-      }
-
-      // ── Amount validation: ensure charged amount matches our price ────
       const unitPriceCents =
         tx.items?.[0]?.unit_price ?? tx.items?.[0]?.unitPrice ?? null;
       const quantity = tx.items?.[0]?.quantity ?? 1;
+      const totalCents =
+        unitPriceCents !== null ? Number(unitPriceCents) * Number(quantity) : null;
 
-      if (
-        expectedPriceCents !== null &&
-        unitPriceCents !== null &&
-        Number(unitPriceCents) * Number(quantity) !== expectedPriceCents
-      ) {
-        logger.warn("Paddle transaction amount mismatch", {
+      // ── Find matching pending order ─────────────────────────────────
+      const [matchingOrder] = await db
+        .select()
+        .from(orders)
+        .where(eq(orders.priceId, priceId))
+        .orderBy(orders.createdAt, { descending: true })
+        .limit(10);
+
+      // Filter in-memory for email + amount + status match
+      const order = matchingOrder.find(
+        (o) =>
+          o.customerEmail.toLowerCase() === customerEmail.toLowerCase() &&
+          o.status === "pending" &&
+          totalCents !== null &&
+          Number(o.amount) * 100 === totalCents
+      );
+
+      if (!order) {
+        logger.warn("No matching pending order found for Paddle transaction", {
           eventId,
           priceId,
-          expectedPriceCents,
-          unitPriceCents,
-          quantity,
+          customerEmail,
+          totalCents,
         });
-        // Still record the event as processed to avoid retries, but do not fulfill
+        // Still record event to prevent retries
         await db.insert(paddleWebhookEvents).values({
           id: eventId,
           eventType: eventData.eventType,
@@ -185,7 +157,39 @@ export const POST: APIRoute = async ({ request }) => {
         });
       }
 
-      if (resend && customerEmail) {
+      const downloadUrl = `${new URL(request.url).origin}/orders/${order.orderNumber}`;
+
+      // ── Update order as completed ───────────────────────────────────
+      await db
+        .update(orders)
+        .set({
+          status: "completed",
+          paddleTransactionId: tx.id,
+          downloadUrl,
+          completedAt: new Date(),
+        })
+        .where(eq(orders.id, order.id));
+
+      // ── Send download email (only if not already sent) ──────────────
+      if (resend && customerEmail && !order.emailSent) {
+        const [plan] = await db
+          .select({
+            planName: projectPricingPlans.name,
+            projectTitle: projects.title,
+            projectSlug: projects.slug,
+          })
+          .from(projectPricingPlans)
+          .leftJoin(projects, eq(projectPricingPlans.projectId, projects.id))
+          .where(eq(projectPricingPlans.paddlePriceId, priceId))
+          .limit(1);
+
+        const productTitle = plan
+          ? `${plan.projectTitle || "SourceMonster"} — ${plan.planName}`
+          : "Your SourceMonster Purchase";
+        const planDownloadUrl = plan?.projectSlug
+          ? `${new URL(request.url).origin}/projects/${plan.projectSlug}`
+          : downloadUrl;
+
         await resend.emails.send({
           from: `SourceMonster <${contactEmail}>`,
           to: [customerEmail],
@@ -193,20 +197,28 @@ export const POST: APIRoute = async ({ request }) => {
           html: `
             <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 24px;">
               <h2 style="color: #111827;">Thank you for your purchase!</h2>
-              <p>Your order for <strong>${productTitle}</strong> is confirmed.</p>
+              <p>Your order for <strong>${productTitle}</strong> (Order: <code>${order.orderNumber}</code>) is confirmed.</p>
               <p style="margin: 24px 0;">
-                <a href="${downloadUrl}" style="background: #FF9E1B; color: #fff; padding: 12px 24px; border-radius: 999px; text-decoration: none; font-weight: bold;">
+                <a href="${planDownloadUrl}" style="background: #FF9E1B; color: #fff; padding: 12px 24px; border-radius: 999px; text-decoration: none; font-weight: bold;">
                   Access Your Download
                 </a>
               </p>
               <p style="color: #6b7280; font-size: 13px;">
+                You can also access your purchase at: <a href="${downloadUrl}">${downloadUrl}</a><br/>
                 Need help? Reply to this email or contact <a href="mailto:${contactEmail}">${contactEmail}</a>.
               </p>
             </div>
           `,
         });
+
+        await db
+          .update(orders)
+          .set({ emailSent: true })
+          .where(eq(orders.id, order.id));
+
         logger.info("Sent purchase download email", {
-          eventId,
+          orderId: order.id,
+          orderNumber: order.orderNumber,
           customerEmailHash: Buffer.from(customerEmail || "")
             .toString("base64")
             .slice(0, 12),
@@ -220,9 +232,11 @@ export const POST: APIRoute = async ({ request }) => {
       });
 
       logger.info("Paddle transaction.completed processed", {
+        orderId: order.id,
+        orderNumber: order.orderNumber,
         eventId,
         priceId,
-        amountCents: unitPriceCents ? Number(unitPriceCents) * Number(quantity) : null,
+        amountCents: totalCents,
       });
     } else {
       // Record non-transaction events too for idempotency

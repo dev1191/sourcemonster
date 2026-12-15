@@ -1,0 +1,124 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Navbar from "@/components/Navbar.astro";
+import Footer from "@/components/Footer.astro";
+import { CheckoutForm } from "@/components/checkout/CheckoutForm";
+import { getProjectBySlug } from "@/services";
+
+const { projectSlug, priceId } = Astro.params;
+
+let project = null;
+let amount = "0";
+let currency = "USD";
+
+if (projectSlug) {
+  const data = await getProjectBySlug(projectSlug);
+  if (data) {
+    project = data.project;
+    const plan = data.pricingPlans?.find((p) => p.paddlePriceId === priceId);
+    if (plan) {
+      amount = plan.salePrice ? Number(plan.salePrice).toFixed(2) : Number(plan.price).toFixed(2);
+      currency = "USD";
+    }
+  }
+}
+
+const queryAmount = new URL(Astro.url.href).searchParams.get("amount");
+if (queryAmount) {
+  amount = queryAmount;
+}
+
+const paddleClientToken =
+  process.env.PUBLIC_PADDLE_CLIENT_TOKEN ||
+  import.meta.env.PUBLIC_PADDLE_CLIENT_TOKEN ||
+  "";
+const paddleEnv =
+  process.env.PUBLIC_PADDLE_ENV ||
+  import.meta.env.PUBLIC_PADDLE_ENV ||
+  "sandbox";
+
+if (!projectSlug || !priceId) {
+  return new Response(null, { status: 400, statusText: "Missing required parameters" });
+}
+
+if (!project) {
+  return new Response(null, { status: 404, statusText: "Project not found" });
+}
+
+const pageTitle = `Checkout — ${project.title} | SourceMonster`;
+---
+
+<BaseLayout title={pageTitle} description={`Secure checkout for ${project.title}`}>
+  <meta name="paddle-client-token" content={paddleClientToken} />
+  <meta name="paddle-env" content={paddleEnv} />
+
+  <Navbar />
+
+  <main class="pt-20 pb-24 min-h-screen bg-slate-50 dark:bg-[#070913]">
+    <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="mb-10 text-center">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold mb-4">
+          <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span>Step 1 of 2</span>
+        </div>
+        <h1 class="text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+          Checkout
+        </h1>
+        <p className="text-slate-600 dark:text-slate-400 mt-3">
+          Complete your details to purchase <strong>{project.title}</strong>
+        </p>
+      </div>
+
+      <div class="bg-white dark:bg-[#0d111d] border border-slate-200 dark:border-white/[0.08] rounded-3xl p-6 sm:p-8 shadow-xl mb-10">
+        <div class="flex items-center justify-between mb-6">
+          <div>
+            <h3 className="text-lg font-bold text-slate-900 dark:text-white">Order Summary</h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400">{project.title}</p>
+          </div>
+          <div className="text-right">
+            <span className="text-2xl font-black text-slate-900 dark:text-white">${amount}</span>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between text-sm text-slate-600 dark:text-slate-400 mb-4">
+          <span>Subtotal</span>
+          <span>${amount}</span>
+        </div>
+        <div class="flex items-center justify-between text-sm text-slate-600 dark:text-slate-400 mb-4">
+          <span>Tax</span>
+          <span>Calculated at checkout</span>
+        </div>
+        <div class="flex items-center justify-between pt-4 border-t border-slate-100 dark:border-white/[0.08]">
+          <span className="font-bold text-slate-900 dark:text-white">Total</span>
+          <span className="font-bold text-slate-900 dark:text-white">${amount}</span>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-[#0d111d] border border-slate-200 dark:border-white/[0.08] rounded-3xl p-6 sm:p-8 shadow-xl">
+        <ClientOnly>
+          <CheckoutForm
+            projectId={project.id}
+            priceId={priceId}
+            amount={amount}
+            currency={currency}
+            paddleClientToken={paddleClientToken}
+            paddleEnv={paddleEnv}
+          />
+        </ClientOnly>
+      </div>
+
+      <div class="mt-10 flex flex-col items-center gap-4 text-center">
+        <p className="text-xs text-slate-500 dark:text-slate-500">
+          Secure payment powered by <strong>Paddle</strong>
+        </p>
+        <div class="flex gap-4 text-slate-400">
+          <span className="text-lg">🔒</span>
+          <span className="text-lg">💳</span>
+          <span className="text-lg">📧</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <Footer />
+</BaseLayout>

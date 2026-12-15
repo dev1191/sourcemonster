@@ -208,7 +208,11 @@ const structuredData = {
         </div>
       </div>
 
-      <ProjectPricingPlans projectTitle={project.title} pricingPlans={pricingPlans} />
+      <ProjectPricingPlans
+        projectTitle={project.title}
+        projectSlug={project.slug}
+        pricingPlans={pricingPlans}
+      />
     </div>
   </main>
 

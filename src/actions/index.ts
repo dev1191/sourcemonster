@@ -1,9 +1,12 @@
 import { ActionError, defineAction } from "astro:actions";
 import { z } from "zod";
 import { Resend } from "resend";
+import { eq } from "drizzle-orm";
 import { captureLead, syncProjectPricingPlans } from "../services";
 import { updateSiteSettings } from "../lib/settings";
 import { leadSubmissionSchema, escapeHtml } from "../lib/validation/lead";
+import { db } from "../lib/db";
+import { orders, projectPricingPlans } from "../lib/db/schema";
 
 const resendApiKey =
   process.env.RESEND_API_KEY ||
@@ -130,6 +133,84 @@ export const server = {
         success: true,
         id: savedLeadId,
         emailSent,
+      };
+    },
+  }),
+
+  /** Public checkout: create a pending order before Paddle payment. */
+  createOrder: defineAction({
+    accept: "json",
+    input: z.object({
+      projectId: z.string().uuid("Invalid project ID"),
+      priceId: z.string().trim().min(1, "Price ID is required"),
+      amount: z.string().trim().min(1, "Amount is required"),
+      currency: z.string().trim().min(1, "Currency is required").max(3),
+      customerName: z.string().trim().min(1, "Full name is required"),
+      customerEmail: z.string().email("Valid email required"),
+      customerWhatsApp: z.string().trim().optional().default(""),
+      customerCountry: z.string().trim().min(1, "Country is required"),
+      customerAddress: z.string().trim().optional().default(""),
+    }),
+
+    handler: async (input) => {
+      // Verify the price exists and get project info
+      const [plan] = await db
+        .select({
+          price: projectPricingPlans.price,
+          projectId: projectPricingPlans.projectId,
+        })
+        .from(projectPricingPlans)
+        .where(eq(projectPricingPlans.paddlePriceId, input.priceId))
+        .limit(1);
+
+      if (!plan) {
+        throw new ActionError({
+          code: "NOT_FOUND",
+          message: "Pricing plan not found.",
+        });
+      }
+
+      // Generate order number: SM-YYYYMMDD-XXXX
+      const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+      const randomSuffix = Math.floor(1000 + Math.random() * 9000);
+      const orderNumber = `SM-${dateStr}-${randomSuffix}`;
+
+      // Check for duplicate order number (extremely unlikely but safe)
+      let existingOrderNumber = orderNumber;
+      let counter = 0;
+      while (counter < 5) {
+        const [existing] = await db
+          .select({ id: orders.id })
+          .from(orders)
+          .where(eq(orders.orderNumber, existingOrderNumber))
+          .limit(1);
+        if (!existing) break;
+        existingOrderNumber = `SM-${dateStr}-${randomSuffix + counter}`;
+        counter++;
+      }
+
+      const [newOrder] = await db
+        .insert(orders)
+        .values({
+          orderNumber: existingOrderNumber,
+          projectId: input.projectId,
+          priceId: input.priceId,
+          amount: input.amount,
+          currency: input.currency,
+          status: "pending",
+          customerName: input.customerName,
+          customerEmail: input.customerEmail,
+          customerWhatsApp: input.customerWhatsApp || null,
+          customerCountry: input.customerCountry,
+          customerAddress: input.customerAddress || null,
+        })
+        .returning();
+
+      return {
+        success: true,
+        orderId: newOrder.id,
+        orderNumber: newOrder.orderNumber,
+        status: newOrder.status,
       };
     },
   }),
