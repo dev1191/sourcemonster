@@ -249,6 +249,24 @@ export const server = {
       },
     }),
 
+    deleteOrder: defineAction({
+      accept: "form",
+      input: z.object({
+        id: z.string().uuid(),
+      }),
+      handler: async (input, context) => {
+        if (!context.locals.adminUser) {
+          throw new ActionError({
+            code: "UNAUTHORIZED",
+            message: "You must be signed in as an admin.",
+          });
+        }
+        const { deleteOrderById } = await import("../services/orders.service");
+        await deleteOrderById(input.id);
+        return { success: true };
+      },
+    }),
+
     saveLegalPages: defineAction({
       accept: "form",
       input: z.object({

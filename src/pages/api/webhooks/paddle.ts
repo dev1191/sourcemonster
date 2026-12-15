@@ -1,7 +1,7 @@
 import type { APIRoute } from "astro";
 import { EventName } from "@paddle/paddle-node-sdk";
 import { Resend } from "resend";
-import { eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { db } from "../../../lib/db";
 import {
   projectPricingPlans,
@@ -127,7 +127,7 @@ export const POST: APIRoute = async ({ request }) => {
         .select()
         .from(orders)
         .where(eq(orders.priceId, priceId))
-        .orderBy(orders.createdAt, { descending: true })
+        .orderBy(desc(orders.createdAt))
         .limit(10);
 
       // Filter in-memory for email + amount + status match

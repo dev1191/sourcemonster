@@ -64,8 +64,7 @@ try {
 }
 
 const filteredOrders = allOrders.filter((o) => {
-  const matchesStatus =
-    statusFilter === "all" || o.status === statusFilter;
+  const matchesStatus = statusFilter === "all" || o.status === statusFilter;
   const matchesSearch =
     !searchQuery ||
     o.orderNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -83,12 +82,15 @@ const statusOptions = [
 ];
 
 const statusBadgeConfig: Record<string, string> = {
-  pending: "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400",
-  completed: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400",
+  pending:
+    "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400",
+  completed:
+    "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400",
   failed: "bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-400",
   refunded: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-400",
 };
 ---
+
 <AdminLayout title="Orders | SourceMonster Admin" activeNav="orders">
   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200 dark:border-slate-800">
     <div>
@@ -100,11 +102,11 @@ const statusBadgeConfig: Record<string, string> = {
       </p>
     </div>
     <div class="flex items-center gap-2">
-      <Button
-        asChild
-        variant="secondary"
-      >
-        <a href="/admin/orders" class="flex items-center gap-2 text-xs font-semibold px-3 py-2">
+      <Button asChild variant="secondary">
+        <a
+          href="/admin/orders"
+          class="flex items-center gap-2 text-xs font-semibold px-3 py-2"
+        >
           <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
           Refresh
         </a>
@@ -130,20 +132,32 @@ const statusBadgeConfig: Record<string, string> = {
   >
     <TableHeader class="bg-slate-50 dark:bg-slate-950/80 text-[11px] uppercase tracking-wider text-slate-600 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
       <TableRow class="border-b border-slate-200 dark:border-slate-800 hover:bg-transparent">
-        <TableHead class="px-4 py-3.5 text-slate-600 dark:text-slate-400 font-semibold">Order #</TableHead>
-        <TableHead class="px-4 py-3.5 text-slate-600 dark:text-slate-400 font-semibold">Project</TableHead>
-        <TableHead class="px-4 py-3.5 text-slate-600 dark:text-slate-400 font-semibold">Customer</TableHead>
-        <TableHead class="px-4 py-3.5 text-slate-600 dark:text-slate-400 font-semibold">Amount</TableHead>
-        <TableHead class="px-4 py-3.5 text-slate-600 dark:text-slate-400 font-semibold">Status</TableHead>
-        <TableHead class="px-4 py-3.5 text-slate-600 dark:text-slate-400 font-semibold">Paid At</TableHead>
-        <TableHead class="px-4 py-3.5 text-right text-slate-600 dark:text-slate-400 font-semibold">Actions</TableHead>
+        <TableHead class="px-4 py-3.5 text-slate-600 dark:text-slate-400 font-semibold">
+          Order #
+        </TableHead>
+        <TableHead class="px-4 py-3.5 text-slate-600 dark:text-slate-400 font-semibold">
+          Project
+        </TableHead>
+        <TableHead class="px-4 py-3.5 text-slate-600 dark:text-slate-400 font-semibold">
+          Customer
+        </TableHead>
+        <TableHead class="px-4 py-3.5 text-slate-600 dark:text-slate-400 font-semibold">
+          Amount
+        </TableHead>
+        <TableHead class="px-4 py-3.5 text-slate-600 dark:text-slate-400 font-semibold">
+          Status
+        </TableHead>
+        <TableHead class="px-4 py-3.5 text-slate-600 dark:text-slate-400 font-semibold">
+          Paid At
+        </TableHead>
+        <TableHead class="px-4 py-3.5 text-right text-slate-600 dark:text-slate-400 font-semibold">
+          Actions
+        </TableHead>
       </TableRow>
     </TableHeader>
     <TableBody class="divide-y divide-slate-200 dark:divide-slate-800/60">
       {filteredOrders.map((order) => (
-        <TableRow
-          class="hover:bg-slate-50/80 dark:hover:bg-slate-800/30 transition border-b border-slate-200 dark:border-slate-800/60"
-        >
+        <TableRow class="hover:bg-slate-50/80 dark:hover:bg-slate-800/30 transition border-b border-slate-200 dark:border-slate-800/60">
           <TableCell class="px-4 py-3.5">
             <a
               href={`/admin/orders/${order.orderNumber}`}
@@ -170,41 +184,51 @@ const statusBadgeConfig: Record<string, string> = {
             {order.currency} {Number(order.amount).toFixed(2)}
           </TableCell>
           <TableCell class="px-4 py-3.5">
-            <span class={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${statusBadgeConfig[order.status] || statusBadgeConfig.pending}`}>
+            <span
+              class={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${statusBadgeConfig[order.status] || statusBadgeConfig.pending}`}
+            >
               {order.status.charAt(0).toUpperCase() + order.status.slice(1)}
             </span>
           </TableCell>
           <TableCell class="px-4 py-3.5 text-slate-500 dark:text-slate-400 font-mono text-sm">
-            {order.completedAt ? new Date(order.completedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "—"}
+            {order.completedAt
+              ? new Date(order.completedAt).toLocaleDateString("en-US", {
+                  month: "short",
+                  day: "numeric",
+                  year: "numeric",
+                })
+              : "—"}
           </TableCell>
           <TableCell class="px-4 py-3.5 text-right">
             <div class="flex items-center justify-end gap-2">
-              {order.status === "completed" && order.downloadUrl ? (
+              {order.status === "completed" && order.downloadUrl && (
                 <button
                   onclick={(e) => {
                     e.preventDefault();
-                    actions.admin.resendDownloadEmail({ orderNumber: order.orderNumber }).then((result) => {
-                      if (result.ok) {
-                        alert("Download email resent successfully!");
-                        window.location.reload();
-                      } else {
-                        alert(result.error?.message || "Failed to resend email.");
-                      }
-                    });
+                    actions.admin
+                      .resendDownloadEmail({ orderNumber: order.orderNumber })
+                      .then((result) => {
+                        if (result.ok) {
+                          alert("Download email resent successfully!");
+                          window.location.reload();
+                        } else {
+                          alert(
+                            result.error?.message || "Failed to resend email.",
+                          );
+                        }
+                      });
                   }}
                   class="px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/30 rounded-lg text-xs font-semibold transition"
                 >
                   <i data-lucide="mail" class="w-3 h-3 mr-1"></i>
                   Resend Email
                 </button>
-              ) : (
-                <span class="text-xs text-slate-400 dark:text-slate-500 italic">No download</span>
               )}
               <a
                 href={`/admin/orders/${order.orderNumber}`}
                 class="text-xs font-medium text-primary hover:underline"
               >
-                Inspect
+                View Details
               </a>
             </div>
           </TableCell>

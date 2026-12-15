@@ -1,68 +1,24 @@
 ---
 import AdminLayout from "../../../layouts/AdminLayout.astro";
-import { eq } from "drizzle-orm";
-import { db } from "../../../lib/db";
-import { orders, projects, projectPricingPlans } from "../../../lib/db/schema";
+import { getOrderByNumber } from "../../../services/orders.service";
 import { actions } from "astro:actions";
 import { Button } from "../../../components/ui/button";
 
 const { orderNumber } = Astro.params;
 
-let order: {
-  id: string;
-  orderNumber: string;
-  status: string;
-  customerName: string;
-  customerEmail: string;
-  customerWhatsApp: string | null;
-  customerCountry: string;
-  customerAddress: string | null;
-  amount: number;
-  currency: string;
-  projectTitle: string | null;
-  projectSlug: string | null;
-  paddlePriceId: string | null;
-  paddleTransactionId: string | null;
-  downloadUrl: string | null;
-  emailSent: boolean;
-  createdAt: Date;
-  completedAt: Date | null;
-} | null = null;
+const deleteResult = Astro.getActionResult(actions.admin.deleteOrder);
+if (deleteResult?.data?.success) {
+  return Astro.redirect("/admin/orders");
+}
 
-try {
-  const [result] = await db
-    .select({
-      id: orders.id,
-      orderNumber: orders.orderNumber,
-      status: orders.status,
-      customerName: orders.customerName,
-      customerEmail: orders.customerEmail,
-      customerWhatsApp: orders.customerWhatsApp,
-      customerCountry: orders.customerCountry,
-      customerAddress: orders.customerAddress,
-      amount: orders.amount,
-      currency: orders.currency,
-      projectTitle: projects.title,
-      projectSlug: projects.slug,
-      paddlePriceId: projectPricingPlans.paddlePriceId,
-      paddleTransactionId: orders.paddleTransactionId,
-      downloadUrl: orders.downloadUrl,
-      emailSent: orders.emailSent,
-      createdAt: orders.createdAt,
-      completedAt: orders.completedAt,
-    })
-    .from(orders)
-    .innerJoin(projects, eq(projects.id, orders.projectId))
-    .leftJoin(
-      projectPricingPlans,
-      eq(projectPricingPlans.priceId, orders.priceId)
-    )
-    .where(eq(orders.orderNumber, orderNumber))
-    .limit(1);
+let order: Awaited<ReturnType<typeof getOrderByNumber>> = null;
 
-  order = result;
-} catch (err) {
-  console.error("[Admin Order Detail] Failed to load order:", err);
+if (orderNumber) {
+  try {
+    order = await getOrderByNumber(orderNumber);
+  } catch (err) {
+    console.error("[Admin Order Detail] Failed to load order:", err);
+  }
 }
 
 const statusBadgeConfig: Record<string, string> = {
@@ -91,64 +47,78 @@ const statusBadgeConfig: Record<string, string> = {
     </div>
   ) : (
     <div class="space-y-8">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200 dark:border-slate-800">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200 dark:border-slate-800 mb-6">
         <div>
+          <a
+            href="/admin/orders"
+            class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-primary transition-colors mb-2"
+          >
+            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+            Back to Orders
+          </a>
           <h1 class="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
             Order #{order.orderNumber}
           </h1>
           <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            {new Date(order.createdAt).toLocaleDateString("en-US", {
+            Placed on {new Date(order.createdAt).toLocaleDateString("en-US", {
               month: "long",
               day: "numeric",
               year: "numeric",
             })}
           </p>
         </div>
-        <div class="flex items-center gap-2">
-          <a
-            href="/admin/orders"
-            class="text-xs text-slate-500 dark:text-slate-400 hover:text-primary transition"
+        <div class="flex items-center gap-3">
+          <span class={`px-3 py-1.5 rounded-full text-xs font-semibold ${statusBadgeConfig[order.status] || statusBadgeConfig.pending}`}>
+            {order.status.charAt(0).toUpperCase() + order.status.slice(1)}
+          </span>
+          <form
+            method="POST"
+            action={actions.admin.deleteOrder}
+            onsubmit="return confirm('Are you sure you want to delete this order? This action cannot be undone.');"
           >
-            ← Back to Orders
-          </a>
+            <input type="hidden" name="id" value={order.id} />
+            <Button type="submit" variant="destructive" size="sm">
+              Delete Order
+            </Button>
+          </form>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-8">
-        <div class="bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
-          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div class="bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-2xl p-5">
+          <p class="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">
             Status
           </p>
-          <span class={`px-3 py-1 rounded-full text-[11px] font-bold uppercase ${statusBadgeConfig[order.status]}`}>
+          <span class={`inline-flex px-2.5 py-1 rounded-full text-xs font-semibold ${statusBadgeConfig[order.status] || statusBadgeConfig.pending}`}>
             {order.status.charAt(0).toUpperCase() + order.status.slice(1)}
           </span>
         </div>
-        <div class="bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
-          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+        <div class="bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-2xl p-5">
+          <p class="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">
             Total
           </p>
           <p class="text-xl font-bold text-slate-900 dark:text-white">
             {order.currency} {Number(order.amount).toFixed(2)}
           </p>
         </div>
-        <div class="bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
-          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+        <div class="bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-2xl p-5">
+          <p class="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">
             Transaction ID
           </p>
-          <p class="text-sm text-slate-600 dark:text-slate-400 font-mono break-all">
+          <p class="text-sm text-slate-700 dark:text-slate-300 font-mono break-all">
             {order.paddleTransactionId || "—"}
           </p>
         </div>
-        <div class="bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
-          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+        <div class="bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-2xl p-5">
+          <p class="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">
             Download Email Sent
           </p>
-          <span class={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold ${
+          <span class={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${
             order.emailSent
-              ? "bg-emerald-50/50 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400"
+              ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400"
               : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400"
           }`}>
-            {order.emailSent ? "✓ Yes" : "✗ No"}
+            {order.emailSent ? "Yes" : "No"}
           </span>
         </div>
       </div>
