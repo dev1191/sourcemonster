@@ -3,7 +3,7 @@ import { db } from "../../src/lib/db/client";
 import { siteSettings } from "../../src/lib/db/schema";
 
 export const DEFAULT_TERMS_HTML = `<h2>1. Acceptance of Terms</h2>
-<p>By accessing or purchasing any digital product, source code, boilerplate, or engineering service from <strong>SourceMonster</strong> ("we", "us", "our"), you agree to be bound by these Terms &amp; Conditions. If you do not agree, please do not use our website or purchase our products.</p>
+<p>By accessing or purchasing any digital product, source code, boilerplate, or template from <strong>SourceMonster</strong> ("we", "us", "our"), you agree to be bound by these Terms &amp; Conditions. If you do not agree, please do not use our website or purchase our products.</p>
 
 <h2>2. Merchant of Record &amp; Payments</h2>
 <p>Our order process is conducted by our online reseller <strong>Paddle.com</strong>. Paddle.com is the Merchant of Record for all our orders. Paddle provides all customer service inquiries and handles returns and taxes for purchases made through our checkout.</p>
@@ -60,18 +60,18 @@ export const DEFAULT_REFUND_HTML = `<h2>1. Digital Products &amp; 14-Day Refund 
 <p>All payments and refunds are processed by our Merchant of Record, <strong>Paddle.com</strong>. To request a refund, please email us at <a href="mailto:contact@sourcemonster.in">contact@sourcemonster.in</a> with your order ID and a brief description of the issue, or reach out directly through Paddle's buyer support. Approved refunds are credited back to your original payment method.</p>`;
 
 export const DEFAULT_SUPPORT_HTML = `<h2>1. Scope of Support</h2>
-<p><strong>SourceMonster</strong> provides technical support for all commercial boilerplates, source code products, and custom engineering deliverables. Support covers:</p>
+<p><strong>SourceMonster</strong> provides technical support for all commercial boilerplates and source code products. Support covers:</p>
 <ul>
   <li>Assistance with initial installation, environment setup, and configuration.</li>
   <li>Bug fixes and resolution of defects in the original, unmodified codebase.</li>
-  <li>Clarification on product features, architecture, and documentation.</li>
+  <li>Clarification on product features, documentation, and usage.</li>
 </ul>
 
 <h2>2. What Is Not Covered</h2>
-<p>Standard product support does not include custom feature development, third-party API integrations not included out of the box, or debugging issues introduced by custom modifications to the source code. Custom engineering can be requested separately.</p>
+<p>Standard product support does not include custom feature development, third-party API integrations not included out of the box, or debugging issues introduced by custom modifications to the source code.</p>
 
 <h2>3. Support Channels &amp; Response Times</h2>
-<p>You can reach our engineering support team via email at <a href="mailto:contact@sourcemonster.in">contact@sourcemonster.in</a>. We aim to respond to all support inquiries within <strong>1–2 business days</strong> (Monday–Friday).</p>`;
+<p>You can reach our support team via email at <a href="mailto:contact@sourcemonster.in">contact@sourcemonster.in</a>. We aim to respond to all support inquiries within <strong>1–2 business days</strong> (Monday–Friday).</p>`;
 
 export const DEFAULT_MAINTENANCE_HTML = `<h2>1. Ongoing Updates &amp; Security Patches</h2>
 <p><strong>SourceMonster</strong> actively maintains its commercial products and boilerplates to ensure compatibility with modern runtimes, frameworks, and security standards.</p>
@@ -81,10 +81,10 @@ export const DEFAULT_MAINTENANCE_HTML = `<h2>1. Ongoing Updates &amp; Security P
 </ul>
 
 <h2>2. Scheduled Maintenance</h2>
-<p>For hosted demos, licensing APIs, and customer portals, routine infrastructure maintenance is performed during low-traffic windows to minimize disruption. Any planned downtime exceeding 15 minutes is communicated in advance.</p>
+<p>For hosted demos and licensing APIs, routine infrastructure maintenance is performed during low-traffic windows to minimize disruption. Any planned downtime exceeding 15 minutes is communicated in advance.</p>
 
 <h2>3. End-of-Life &amp; Long-Term Support</h2>
-<p>Older major versions of a product receive critical security patches for at least <strong>6 months</strong> following the release of a newer major version. For dedicated SLA or custom maintenance retainers, contact <a href="mailto:contact@sourcemonster.in">contact@sourcemonster.in</a>.</p>`;
+<p>Older major versions of a product receive critical security patches for at least <strong>6 months</strong> following the release of a newer major version.</p>`;
 
 const LEGAL_ENTRIES: Array<{ key: string; value: string }> = [
   { key: "legal_terms_html", value: DEFAULT_TERMS_HTML },
