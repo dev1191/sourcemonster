@@ -14,7 +14,7 @@ export const orders = pgTable("orders", {
   customerName: text("customer_name").notNull(),
   customerEmail: text("customer_email").notNull(),
   customerWhatsApp: text("customer_whatsapp"),
-  customerCountry: varchar("customer_country", { length: 2 }).notNull(),
+  customerCountry: varchar("customer_country", { length: 100 }).notNull(),
   customerAddress: text("customer_address"),
   paddleTransactionId: varchar("paddle_transaction_id", { length: 120 }),
   downloadUrl: text("download_url"),

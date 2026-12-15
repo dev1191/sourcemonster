@@ -19,7 +19,7 @@ const COUNTRIES = [
   { code: "FR", name: "France" },
   { code: "SG", name: "Singapore" },
   { code: "AE", name: "United Arab Emirates" },
-  { code: "OTHER", name: "Other" },
+  { code: "XX", name: "Other" },
 ] as const;
 
 interface CheckoutFormProps {
@@ -128,13 +128,13 @@ export function CheckoutForm({
             </div>
             <div className="space-y-1">
               <Label>Country</Label>
-              <NativeSelect className="w-full bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.08] focus:border-primary dark:focus:border-primary p-3.5 rounded-2xl outline-none transition text-sm text-slate-900 dark:text-white h-auto"  name="customerCountry" defaultValue="US" required>
-                {COUNTRIES.map((c) => (
-                  <NativeSelectOption key={c.code} value={c.code}>
-                    {c.name}
-                  </NativeSelectOption>
-                ))}
-              </NativeSelect>
+              <Input
+                name="customerCountry"
+                type="text"
+                placeholder="United States"
+                required
+                className="w-full bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.08] focus:border-primary dark:focus:border-primary p-3.5 rounded-2xl outline-none transition text-sm text-slate-900 dark:text-white h-auto"
+              />
             </div>
           </div>
 
