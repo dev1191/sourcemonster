@@ -114,7 +114,7 @@ export const POST: APIRoute = async ({ request }) => {
   try {
     if (eventData.eventType === EventName.TransactionCompleted) {
       const tx = eventData.data as any;
-      const customOrderNumber = tx.customData?.orderNumber || tx.custom_data?.orderNumber || "";
+      const customOrderNumber = tx.custom_data?.orderNumber || "";
       const customerEmail = tx.customer?.email || "";
       const priceId = tx.items?.[0]?.price?.id || "";
 
@@ -140,6 +140,65 @@ export const POST: APIRoute = async ({ request }) => {
           customerEmail,
         });
         // Still record event to prevent retries
+        await db.insert(paddleWebhookEvents).values({
+          id: eventId,
+          eventType: eventData.eventType,
+        });
+        return new Response(JSON.stringify({ received: true }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+
+      // ── Amount validation: ensure charged amount matches order ────────
+      const txUnitPriceCents =
+        tx.items?.[0]?.unit_price ?? tx.items?.[0]?.unitPrice ?? null;
+      const txQuantity = tx.items?.[0]?.quantity ?? 1;
+      const txCurrency = tx.currency ?? tx.items?.[0]?.price?.currency ?? "";
+      const chargedAmountCents =
+        txUnitPriceCents !== null
+          ? Number(txUnitPriceCents) * Number(txQuantity)
+          : null;
+      const expectedAmountCents = Number(order.amount) * 100;
+
+      if (
+        chargedAmountCents !== null &&
+        chargedAmountCents !== expectedAmountCents
+      ) {
+        logger.warn("Paddle transaction amount mismatch", {
+          orderNumber: order.orderNumber,
+          eventId,
+          priceId,
+          expectedAmountCents,
+          chargedAmountCents,
+          customerEmail,
+        });
+        // Record event to prevent retries, but do not fulfill
+        await db.insert(paddleWebhookEvents).values({
+          id: eventId,
+          eventType: eventData.eventType,
+        });
+        return new Response(JSON.stringify({ received: true }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+
+      // ── Currency validation: ensure charged currency matches order ────
+      if (
+        txCurrency &&
+        order.currency &&
+        txCurrency.toUpperCase() !== order.currency.toUpperCase()
+      ) {
+        logger.warn("Paddle transaction currency mismatch", {
+          orderNumber: order.orderNumber,
+          eventId,
+          priceId,
+          expectedCurrency: order.currency,
+          chargedCurrency: txCurrency,
+          customerEmail,
+        });
+        // Record event to prevent retries, but do not fulfill
         await db.insert(paddleWebhookEvents).values({
           id: eventId,
           eventType: eventData.eventType,
@@ -229,7 +288,7 @@ export const POST: APIRoute = async ({ request }) => {
         orderNumber: order.orderNumber,
         eventId,
         priceId,
-        amountCents: totalCents,
+        amount: order.amount,
       });
     } else {
       // Record non-transaction events too for idempotency
