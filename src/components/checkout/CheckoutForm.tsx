@@ -4,23 +4,13 @@ import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import {
+  NativeSelect,
+  NativeSelectOption,
+} from "@/components/ui/native-select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { actions } from "astro:actions";
 import { useEffect, useState } from "react";
-
-const COUNTRIES = [
-  { code: "US", name: "United States" },
-  { code: "IN", name: "India" },
-  { code: "GB", name: "United Kingdom" },
-  { code: "CA", name: "Canada" },
-  { code: "AU", name: "Australia" },
-  { code: "DE", name: "Germany" },
-  { code: "FR", name: "France" },
-  { code: "SG", name: "Singapore" },
-  { code: "AE", name: "United Arab Emirates" },
-  { code: "XX", name: "Other" },
-] as const;
 
 interface CheckoutFormProps {
   projectId: string;
@@ -74,7 +64,9 @@ export function CheckoutForm({
         setSubmitted(true);
         setOrderNumber(result.data.orderNumber);
       } else {
-        setError(result.error?.message ?? "Failed to create order. Please try again.");
+        setError(
+          result.error?.message ?? "Failed to create order. Please try again.",
+        );
         setIsPending(false);
       }
     } catch (err: any) {
@@ -154,8 +146,15 @@ export function CheckoutForm({
           <div className="flex items-start gap-2">
             <Checkbox name="terms" defaultChecked={false} required />
             <Label className="text-sm text-slate-600 dark:text-slate-400">
-              I agree to the <a href="/terms" className="text-primary hover:underline">Terms of Service</a> and{" "}
-              <a href="/privacy" className="text-primary hover:underline">Privacy Policy</a>.
+              I agree to the{" "}
+              <a href="/terms" className="text-primary hover:underline">
+                Terms of Service
+              </a>{" "}
+              and{" "}
+              <a href="/privacy" className="text-primary hover:underline">
+                Privacy Policy
+              </a>
+              .
             </Label>
           </div>
 
@@ -176,7 +175,9 @@ export function CheckoutForm({
           <div className="w-16 h-16 rounded-full bg-emerald-100 flex items-center justify-center mx-auto mb-4">
             <span className="text-emerald-600 font-bold text-xl">✓</span>
           </div>
-          <h3 className="text-xl font-bold text-slate-900 dark:text-white">Order Created</h3>
+          <h3 className="text-xl font-bold text-slate-900 dark:text-white">
+            Order Created
+          </h3>
           <p className="text-slate-600 dark:text-slate-400 mt-2">
             Redirecting to secure payment…
           </p>
@@ -190,7 +191,7 @@ function openPaddleCheckout(
   orderNumber: string,
   priceId: string,
   clientToken: string,
-  env: string
+  env: string,
 ) {
   if (!(window as any).Paddle) return;
 
