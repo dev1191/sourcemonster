@@ -62,16 +62,6 @@ const structuredData = {
   url: Astro.url.href,
   ...(thumbnailUrl ? { image: thumbnailUrl } : {}),
   ...(project.version ? { softwareVersion: project.version } : {}),
-  ...(project.codecanyonUrl
-    ? {
-        offers: {
-          "@type": "Offer",
-          url: project.codecanyonUrl,
-          priceCurrency: "USD",
-          availability: "https://schema.org/InStock",
-        },
-      }
-    : {}),
 };
 ---
 

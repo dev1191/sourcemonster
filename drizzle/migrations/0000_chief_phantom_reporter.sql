@@ -51,7 +51,6 @@ CREATE TABLE "products" (
 	"short_description" text NOT NULL,
 	"description" text NOT NULL,
 	"thumbnail_media_id" uuid,
-	"codecanyon_url" text,
 	"demo_url" text,
 	"documentation_url" text,
 	"version" varchar(50),

@@ -25,7 +25,6 @@ export const projectSchema = z.object({
       })
     )
     .default([]),
-  codecanyonUrl: z.string().url("Must be a valid URL").optional().or(z.literal("")),
   demoUrl: z.string().url("Must be a valid URL").optional().or(z.literal("")),
   documentationUrl: z.string().url("Must be a valid URL").optional().or(z.literal("")),
   version: z.string().optional().or(z.literal("")),
@@ -81,7 +80,6 @@ export function parseProjectFormData(formData: FormData) {
     })
     .filter((p): p is NonNullable<typeof p> => p !== null);
 
-  const codecanyonUrl = formData.get("codecanyonUrl")?.toString().trim() || "";
   const demoUrl = formData.get("demoUrl")?.toString().trim() || "";
   const documentationUrl = formData.get("documentationUrl")?.toString().trim() || "";
   const version = formData.get("version")?.toString().trim() || "";
@@ -108,7 +106,6 @@ export function parseProjectFormData(formData: FormData) {
     salePrice,
     paddlePriceId,
     pricingPlans,
-    codecanyonUrl,
     demoUrl,
     documentationUrl,
     version,

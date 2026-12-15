@@ -24,7 +24,6 @@ export const projects = pgTable("projects", {
   salePrice: numeric("sale_price", { precision: 10, scale: 2 }),
   /** Paddle Price ID (e.g. pri_01...) for direct website checkout. */
   paddlePriceId: varchar("paddle_price_id", { length: 120 }),
-  codecanyonUrl: text("codecanyon_url"),
   demoUrl: text("demo_url"),
   documentationUrl: text("documentation_url"),
   version: varchar("version", { length: 50 }),

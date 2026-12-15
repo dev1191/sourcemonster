@@ -665,12 +665,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "codecanyon_url": {
-          "name": "codecanyon_url",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
         "demo_url": {
           "name": "demo_url",
           "type": "text",
