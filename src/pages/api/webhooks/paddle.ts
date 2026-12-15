@@ -1,7 +1,7 @@
 import type { APIRoute } from "astro";
 import { EventName } from "@paddle/paddle-node-sdk";
 import { Resend } from "resend";
-import { desc, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { db } from "../../../lib/db";
 import {
   projectPricingPlans,
@@ -113,38 +113,31 @@ export const POST: APIRoute = async ({ request }) => {
 
   try {
     if (eventData.eventType === EventName.TransactionCompleted) {
-      const tx = eventData.data;
+      const tx = eventData.data as any;
+      const customOrderNumber = tx.customData?.orderNumber || tx.custom_data?.orderNumber || "";
       const customerEmail = tx.customer?.email || "";
       const priceId = tx.items?.[0]?.price?.id || "";
-      const unitPriceCents =
-        tx.items?.[0]?.unit_price ?? tx.items?.[0]?.unitPrice ?? null;
-      const quantity = tx.items?.[0]?.quantity ?? 1;
-      const totalCents =
-        unitPriceCents !== null ? Number(unitPriceCents) * Number(quantity) : null;
 
       // ── Find matching pending order ─────────────────────────────────
-      const matchingOrders = await db
-        .select()
-        .from(orders)
-        .where(eq(orders.priceId, priceId))
-        .orderBy(desc(orders.createdAt))
-        .limit(10);
+      let order: typeof orders.$inferSelect | undefined;
 
-      // Filter in-memory for email + amount + status match
-      const order = matchingOrders.find(
-        (o) =>
-          o.customerEmail.toLowerCase() === customerEmail.toLowerCase() &&
-          o.status === "pending" &&
-          totalCents !== null &&
-          Number(o.amount) * 100 === totalCents
-      );
+      if (customOrderNumber) {
+        const [byOrderNumber] = await db
+          .select()
+          .from(orders)
+          .where(eq(orders.orderNumber, String(customOrderNumber)))
+          .limit(1);
+        if (byOrderNumber && byOrderNumber.status === "pending") {
+          order = byOrderNumber;
+        }
+      }
 
       if (!order) {
         logger.warn("No matching pending order found for Paddle transaction", {
           eventId,
+          customOrderNumber,
           priceId,
           customerEmail,
-          totalCents,
         });
         // Still record event to prevent retries
         await db.insert(paddleWebhookEvents).values({
