@@ -3,6 +3,7 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
+@import "./hallmark.css";
 @plugin "@tailwindcss/forms";
 @custom-variant dark (&:where(.dark, .dark *));
 @custom-variant data-ready (&:where([data-ready], [data-ready] *));
@@ -222,7 +223,6 @@
   background: rgba(255, 255, 255, 0.8);
   border: 1px solid rgba(226, 232, 240, 0.8);
   border-radius: 1.5rem;
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .dark .lume-card {
@@ -237,5 +237,4 @@
 
 .dark .lume-card:hover {
   border-color: rgba(255, 77, 28, 0.4);
-  transform: translateY(-2px);
 }
