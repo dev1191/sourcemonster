@@ -70,7 +70,7 @@ export function CheckoutForm({
         customerAddress: String(formData.get("customerAddress") || ""),
       });
 
-      if (result.ok) {
+      if (result.data && !result.error) {
         setSubmitted(true);
         setOrderNumber(result.data.orderNumber);
       } else {
