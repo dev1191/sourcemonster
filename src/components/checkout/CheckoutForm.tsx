@@ -4,11 +4,9 @@ import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@/components/ui/native-select";
 import { Checkbox } from "@/components/ui/checkbox";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import countries from "@/data/countries.json";
 import { actions } from "astro:actions";
 import { useEffect, useState } from "react";
 
@@ -32,13 +30,29 @@ export function CheckoutForm({
   const [error, setError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
   const [orderNumber, setOrderNumber] = useState<string | null>(null);
+  const [customerEmail, setCustomerEmail] = useState("");
+  const [customerCountry, setCustomerCountry] = useState("");
   const [isPending, setIsPending] = useState(false);
 
   useEffect(() => {
     if (orderNumber && paddleClientToken) {
-      openPaddleCheckout(orderNumber, priceId, paddleClientToken, paddleEnv);
+      openPaddleCheckout(
+        orderNumber,
+        priceId,
+        paddleClientToken,
+        paddleEnv,
+        customerEmail,
+        customerCountry,
+      );
     }
-  }, [orderNumber, paddleClientToken, priceId, paddleEnv]);
+  }, [
+    orderNumber,
+    paddleClientToken,
+    priceId,
+    paddleEnv,
+    customerEmail,
+    customerCountry,
+  ]);
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -61,6 +75,8 @@ export function CheckoutForm({
       });
 
       if (result.data && !result.error) {
+        setCustomerEmail(String(formData.get("customerEmail") || ""));
+        setCustomerCountry(String(formData.get("customerCountry") || ""));
         setSubmitted(true);
         setOrderNumber(result.data.orderNumber);
       } else {
@@ -120,13 +136,18 @@ export function CheckoutForm({
             </div>
             <div className="space-y-1">
               <Label>Country</Label>
-              <Input
+              <NativeSelect
                 name="customerCountry"
-                type="text"
-                placeholder="United States"
+                defaultValue="US"
                 required
                 className="w-full bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.08] focus:border-primary dark:focus:border-primary p-3.5 rounded-2xl outline-none transition text-sm text-slate-900 dark:text-white h-auto"
-              />
+              >
+                {countries.map((c) => (
+                  <NativeSelectOption key={c.code} value={c.code}>
+                    {c.name}
+                  </NativeSelectOption>
+                ))}
+              </NativeSelect>
             </div>
           </div>
 
@@ -192,6 +213,8 @@ function openPaddleCheckout(
   priceId: string,
   clientToken: string,
   env: string,
+  customerEmail?: string,
+  customerCountry?: string,
 ) {
   if (!(window as any).Paddle) return;
 
@@ -207,5 +230,22 @@ function openPaddleCheckout(
 
   window.Paddle.Checkout?.open({
     items: [{ priceId: priceId.trim(), quantity: 1 }],
+    ...(customerEmail
+      ? {
+          customer: {
+            email: customerEmail,
+            ...(customerCountry && customerCountry.trim().length === 2
+              ? {
+                  address: {
+                    countryCode: customerCountry.trim().toUpperCase(),
+                  },
+                }
+              : {}),
+          },
+        }
+      : {}),
+    customData: {
+      orderNumber,
+    },
   });
 }
