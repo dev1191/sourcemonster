@@ -123,7 +123,7 @@ export const POST: APIRoute = async ({ request }) => {
         unitPriceCents !== null ? Number(unitPriceCents) * Number(quantity) : null;
 
       // ── Find matching pending order ─────────────────────────────────
-      const [matchingOrder] = await db
+      const matchingOrders = await db
         .select()
         .from(orders)
         .where(eq(orders.priceId, priceId))
@@ -131,7 +131,7 @@ export const POST: APIRoute = async ({ request }) => {
         .limit(10);
 
       // Filter in-memory for email + amount + status match
-      const order = matchingOrder.find(
+      const order = matchingOrders.find(
         (o) =>
           o.customerEmail.toLowerCase() === customerEmail.toLowerCase() &&
           o.status === "pending" &&

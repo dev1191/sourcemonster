@@ -6,7 +6,7 @@ import { captureLead, syncProjectPricingPlans } from "../services";
 import { updateSiteSettings } from "../lib/settings";
 import { leadSubmissionSchema, escapeHtml } from "../lib/validation/lead";
 import { db } from "../lib/db";
-import { orders, projectPricingPlans } from "../lib/db/schema";
+import { orders, projectPricingPlans, projects } from "../lib/db/schema";
 
 const resendApiKey =
   process.env.RESEND_API_KEY ||
@@ -293,6 +293,110 @@ export const server = {
         }
         await updateSiteSettings(input);
         return { success: true };
+      },
+    }),
+
+    resendDownloadEmail: defineAction({
+      accept: "json",
+      input: z.object({
+        orderNumber: z.string().trim().min(1, "Order number is required"),
+      }),
+
+      handler: async ({ orderNumber }, context) => {
+        if (!context.locals.adminUser) {
+          throw new ActionError({
+            code: "UNAUTHORIZED",
+            message: "You must be signed in as an admin to resend download emails.",
+          });
+        }
+
+        const [order] = await db
+          .select()
+          .from(orders)
+          .where(eq(orders.orderNumber, orderNumber))
+          .limit(1);
+
+        if (!order) {
+          throw new ActionError({
+            code: "NOT_FOUND",
+            message: `Order ${orderNumber} not found.`,
+          });
+        }
+
+        if (order.status !== "completed") {
+          throw new ActionError({
+            code: "INVALID_STATUS",
+            message: `Order ${orderNumber} is not completed (status: ${order.status}).`,
+          });
+        }
+
+        if (!order.downloadUrl) {
+          throw new ActionError({
+            code: "MISSING_DOWNLOAD_URL",
+            message: `Order ${orderNumber} has no download URL.`,
+          });
+        }
+
+        // Look up project and pricing plan for email template
+        const [plan] = await db
+          .select({
+            planName: projectPricingPlans.name,
+            projectTitle: projects.title,
+            projectSlug: projects.slug,
+          })
+          .from(orders)
+          .innerJoin(projects, eq(projects.id, orders.projectId))
+          .leftJoin(
+            projectPricingPlans,
+            eq(projectPricingPlans.priceId, orders.priceId)
+          )
+          .where(eq(orders.orderNumber, orderNumber))
+          .limit(1);
+
+        const productTitle = plan
+          ? `${plan.projectTitle || "SourceMonster"} — ${plan.planName}`
+          : "Your SourceMonster Purchase";
+        const downloadLink = plan?.projectSlug
+          ? `${new URL(Astro.url?.href || "https://sourcemonster.in").origin}/projects/${plan.projectSlug}`
+          : order.downloadUrl;
+
+        if (!resend) {
+          throw new ActionError({
+            code: "EMAIL_SERVICE_NOT_CONFIGURED",
+            message: "Resend email service is not configured.",
+          });
+        }
+
+        await resend.emails.send({
+          from: `SourceMonster <${contactEmail}>`,
+          to: [order.customerEmail],
+          subject: `Your Download & Order Confirmation: ${productTitle}`,
+          html: `
+            <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 24px;">
+              <h2 style="color: #111827;">Thank you for your purchase!</h2>
+              <p>Your order for <strong>${productTitle}</strong> (Order: <code>${order.orderNumber}</code>) is confirmed.</p>
+              <p style="margin: 24px 0;">
+                <a href="${downloadLink}" style="background: #FF9E1B; color: #fff; padding: 12px 24px; border-radius: 999px; text-decoration: none; font-weight: bold;">
+                  Access Your Download
+                </a>
+              </p>
+              <p style="color: #6b7280; font-size: 13px;">
+                Need help? Reply to this email or contact <a href="mailto:${contactEmail}">${contactEmail}</a>.
+              </p>
+            </div>
+          `,
+        });
+
+        await db
+          .update(orders)
+          .set({ emailSent: true })
+          .where(eq(orders.id, order.id));
+
+        return {
+          success: true,
+          message: `Download email resent to ${order.customerEmail}`,
+          orderNumber: order.orderNumber,
+        };
       },
     }),
   },

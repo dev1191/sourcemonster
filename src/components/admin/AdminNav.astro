@@ -165,6 +165,17 @@ const iconClass = "w-4 h-4 shrink-0";
 
 		<li>
 			<a
+				href="/admin/orders"
+				class:list={[itemBase, activeNav === "orders" ? itemActive : itemIdle]}
+				title="Orders"
+			>
+				<i data-lucide="credit-card" class={iconClass}></i>
+				<span class={labelClass}>Orders</span>
+			</a>
+		</li>
+
+		<li>
+			<a
 				href="/admin/settings"
 				class:list={[itemBase, activeNav === "settings" ? itemActive : itemIdle]}
 				title="Site Settings"

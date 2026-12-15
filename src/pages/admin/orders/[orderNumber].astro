@@ -1,0 +1,280 @@
+---
+import AdminLayout from "../../../layouts/AdminLayout.astro";
+import { eq } from "drizzle-orm";
+import { db } from "../../../lib/db";
+import { orders, projects, projectPricingPlans } from "../../../lib/db/schema";
+import { actions } from "astro:actions";
+import { Button } from "../../../components/ui/button";
+
+const { orderNumber } = Astro.params;
+
+let order: {
+  id: string;
+  orderNumber: string;
+  status: string;
+  customerName: string;
+  customerEmail: string;
+  customerWhatsApp: string | null;
+  customerCountry: string;
+  customerAddress: string | null;
+  amount: number;
+  currency: string;
+  projectTitle: string | null;
+  projectSlug: string | null;
+  paddlePriceId: string | null;
+  paddleTransactionId: string | null;
+  downloadUrl: string | null;
+  emailSent: boolean;
+  createdAt: Date;
+  completedAt: Date | null;
+} | null = null;
+
+try {
+  const [result] = await db
+    .select({
+      id: orders.id,
+      orderNumber: orders.orderNumber,
+      status: orders.status,
+      customerName: orders.customerName,
+      customerEmail: orders.customerEmail,
+      customerWhatsApp: orders.customerWhatsApp,
+      customerCountry: orders.customerCountry,
+      customerAddress: orders.customerAddress,
+      amount: orders.amount,
+      currency: orders.currency,
+      projectTitle: projects.title,
+      projectSlug: projects.slug,
+      paddlePriceId: projectPricingPlans.paddlePriceId,
+      paddleTransactionId: orders.paddleTransactionId,
+      downloadUrl: orders.downloadUrl,
+      emailSent: orders.emailSent,
+      createdAt: orders.createdAt,
+      completedAt: orders.completedAt,
+    })
+    .from(orders)
+    .innerJoin(projects, eq(projects.id, orders.projectId))
+    .leftJoin(
+      projectPricingPlans,
+      eq(projectPricingPlans.priceId, orders.priceId)
+    )
+    .where(eq(orders.orderNumber, orderNumber))
+    .limit(1);
+
+  order = result;
+} catch (err) {
+  console.error("[Admin Order Detail] Failed to load order:", err);
+}
+
+const statusBadgeConfig: Record<string, string> = {
+  pending: "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400",
+  completed: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400",
+  failed: "bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-400",
+  refunded: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-400",
+};
+---
+<AdminLayout title="Order #{order?.orderNumber} | SourceMonster Admin" activeNav="orders">
+  {!order ? (
+    <div class="text-center py-20">
+      <h1 class="text-3xl font-black text-slate-900 dark:text-white mb-4">
+        Order Not Found
+      </h1>
+      <p class="text-slate-600 dark:text-slate-400">
+        We couldn't find order <strong>{orderNumber}</strong>.
+      </p>
+      <a
+        href="/admin/orders"
+        class="inline-flex items-center gap-2 px-4 py-2 bg-primary hover:bg-orange-600 text-white rounded-lg text-xs font-semibold transition"
+      >
+        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+        Back to Orders
+      </a>
+    </div>
+  ) : (
+    <div class="space-y-8">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200 dark:border-slate-800">
+        <div>
+          <h1 class="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+            Order #{order.orderNumber}
+          </h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            {new Date(order.createdAt).toLocaleDateString("en-US", {
+              month: "long",
+              day: "numeric",
+              year: "numeric",
+            })}
+          </p>
+        </div>
+        <div class="flex items-center gap-2">
+          <a
+            href="/admin/orders"
+            class="text-xs text-slate-500 dark:text-slate-400 hover:text-primary transition"
+          >
+            ← Back to Orders
+          </a>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-8">
+        <div class="bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+            Status
+          </p>
+          <span class={`px-3 py-1 rounded-full text-[11px] font-bold uppercase ${statusBadgeConfig[order.status]}`}>
+            {order.status.charAt(0).toUpperCase() + order.status.slice(1)}
+          </span>
+        </div>
+        <div class="bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+            Total
+          </p>
+          <p class="text-xl font-bold text-slate-900 dark:text-white">
+            {order.currency} {Number(order.amount).toFixed(2)}
+          </p>
+        </div>
+        <div class="bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+            Transaction ID
+          </p>
+          <p class="text-sm text-slate-600 dark:text-slate-400 font-mono break-all">
+            {order.paddleTransactionId || "—"}
+          </p>
+        </div>
+        <div class="bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+            Download Email Sent
+          </p>
+          <span class={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold ${
+            order.emailSent
+              ? "bg-emerald-50/50 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400"
+              : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400"
+          }`}>
+            {order.emailSent ? "✓ Yes" : "✗ No"}
+          </span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <div class="bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
+          <h3 class="text-sm font-bold text-slate-900 dark:text-white mb-3 flex items-center gap-2">
+            <i data-lucide="user" class="w-4 h-4 text-primary"></i>
+            Customer Details
+          </h3>
+          <div class="space-y-2">
+            <div class="flex justify-between border-b border-slate-100 dark:border-slate-800/50 pb-2">
+              <span class="text-sm text-slate-500 dark:text-slate-400">Name</span>
+              <span class="text-sm font-medium text-slate-900 dark:text-white">{order.customerName}</span>
+            </div>
+            <div class="flex justify-between border-b border-slate-100 dark:border-slate-800/50 pb-2">
+              <span class="text-sm text-slate-500 dark:text-slate-400">Email</span>
+              <a href={`mailto:${order.customerEmail}`} class="text-sm font-medium text-primary hover:underline break-all">
+                {order.customerEmail}
+              </a>
+            </div>
+            {order.customerWhatsApp ? (
+              <div class="flex justify-between border-b border-slate-100 dark:border-slate-800/50 pb-2">
+                <span class="text-sm text-slate-500 dark:text-slate-400">WhatsApp</span>
+                <span class="text-sm font-medium text-slate-900 dark:text-white">{order.customerWhatsApp}</span>
+              </div>
+            ) : null}
+            <div class="flex justify-between border-b border-slate-100 dark:border-slate-800/50 pb-2">
+              <span class="text-sm text-slate-500 dark:text-slate-400">Country</span>
+              <span class="text-sm font-medium text-slate-900 dark:text-white">{order.customerCountry}</span>
+            </div>
+            {order.customerAddress ? (
+              <div class="flex justify-between">
+                <span class="text-sm text-slate-500 dark:text-slate-400">Address</span>
+                <span class="text-sm font-medium text-slate-900 dark:text-white break-all">{order.customerAddress}</span>
+              </div>
+            ) : null}
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
+          <h3 class="text-sm font-bold text-slate-900 dark:text-white mb-3 flex items-center gap-2">
+            <i data-lucide="shopping-bag" class="w-4 h-4 text-primary"></i>
+            Order Details
+          </h3>
+          <div class="space-y-2">
+            <div class="flex justify-between border-b border-slate-100 dark:border-slate-800/50 pb-2">
+              <span class="text-sm text-slate-500 dark:text-slate-400">Project</span>
+              <span class="text-sm font-medium text-slate-900 dark:text-white">{order.projectTitle || "—"}</span>
+            </div>
+            <div class="flex justify-between border-b border-slate-100 dark:border-slate-800/50 pb-2">
+              <span class="text-sm text-slate-500 dark:text-slate-400">Plan</span>
+              <span class="text-sm font-medium text-slate-900 dark:text-white font-mono">{order.paddlePriceId || "—"}</span>
+            </div>
+            <div class="flex justify-between border-b border-slate-100 dark:border-slate-800/50 pb-2">
+              <span class="text-sm text-slate-500 dark:text-slate-400">Currency</span>
+              <span class="text-sm font-medium text-slate-900 dark:text-white">{order.currency}</span>
+            </div>
+            <div class="flex justify-between border-b border-slate-100 dark:border-slate-800/50 pb-2">
+              <span class="text-sm text-slate-500 dark:text-slate-400">Paid At</span>
+              <span class="text-sm font-medium text-slate-900 dark:text-white">
+                {order.completedAt ? new Date(order.completedAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" }) : "—"}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-xl p-5 mb-8">
+        <h3 class="text-sm font-bold text-slate-900 dark:text-white mb-3 flex items-center gap-2">
+          <i data-lucide="download" class="w-4 h-4 text-primary"></i>
+          Download Access
+        </h3>
+        {order.status === "completed" && order.downloadUrl ? (
+          <div class="bg-emerald-50 dark:bg-emerald-900/10 border border-emerald-200 dark:border-emerald-800/30 rounded-xl p-4">
+            <div class="flex justify-between mb-2">
+              <span class="text-sm text-emerald-700 dark:text-emerald-300">Download URL</span>
+              <a
+                href={order.downloadUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-sm font-medium text-emerald-600 dark:text-emerald-400 hover:underline break-all"
+              >
+                Open Download Page
+              </a>
+            </div>
+            <p class="text-xs text-emerald-600 dark:text-emerald-400 mt-2">
+              Share this link with the customer for direct download access.
+            </p>
+            <div class="mt-4">
+              <button
+                onclick={() => {
+                  actions.admin.resendDownloadEmail({ orderNumber: order.orderNumber }).then((result) => {
+                    if (result.ok) {
+                      alert("Download email resent successfully!");
+                      window.location.reload();
+                    } else {
+                      alert(result.error?.message || "Failed to resend email.");
+                    }
+                  });
+                }}
+                class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-sm font-semibold transition shadow-md shadow-emerald-500/30"
+              >
+                <i data-lucide="mail" class="w-4 h-4 mr-2"></i>
+                Resend Download Email
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div class="bg-rose-50 dark:bg-rose-900/10 border border-rose-200 dark:border-rose-800/30 rounded-xl p-4">
+            <p class="text-sm text-rose-700 dark:text-rose-400">
+              Order is not completed or download URL is not available.
+            </p>
+          </div>
+        )}
+      </div>
+
+      <div class="flex justify-end">
+        <a
+          href="/admin/orders"
+          class="px-4 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-lg text-sm font-semibold transition"
+        >
+          Back to Orders
+        </a>
+      </div>
+    </div>
+  )}
+</AdminLayout>
+---
