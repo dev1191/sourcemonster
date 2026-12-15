@@ -1,7 +1,7 @@
 import type { APIRoute } from "astro";
 import { EventName } from "@paddle/paddle-node-sdk";
 import { Resend } from "resend";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { db } from "../../../lib/db";
 import {
   projectPricingPlans,
@@ -121,6 +121,7 @@ export const POST: APIRoute = async ({ request }) => {
       // ── Find matching pending order ─────────────────────────────────
       let order: typeof orders.$inferSelect | undefined;
 
+      // Strategy 1: Match by custom_data.orderNumber (most reliable)
       if (customOrderNumber) {
         const [byOrderNumber] = await db
           .select()
@@ -129,6 +130,44 @@ export const POST: APIRoute = async ({ request }) => {
           .limit(1);
         if (byOrderNumber && byOrderNumber.status === "pending") {
           order = byOrderNumber;
+        }
+      }
+
+      // Strategy 2: Fallback match by customerEmail + priceId + amount + status=pending
+      // Handles cases where Paddle doesn't pass custom_data (race condition, sandbox limitations)
+      if (!order && customerEmail && priceId) {
+        const chargedAmountCents =
+          tx.items?.[0]?.unit_price ?? tx.items?.[0]?.unitPrice ?? null;
+        const txQuantity = tx.items?.[0]?.quantity ?? 1;
+        const chargedTotalCents =
+          chargedAmountCents !== null
+            ? Number(chargedAmountCents) * Number(txQuantity)
+            : null;
+
+        const [byFallback] = await db
+          .select()
+          .from(orders)
+          .where(
+            and(
+              eq(orders.customerEmail, customerEmail),
+              eq(orders.priceId, priceId),
+              eq(orders.status, "pending"),
+              chargedTotalCents !== null
+                ? eq(orders.amount, String(chargedTotalCents / 100))
+                : undefined,
+            )
+          )
+          .orderBy(orders.createdAt, { descending: true })
+          .limit(1);
+
+        if (byFallback) {
+          order = byFallback;
+          logger.info("Order matched by fallback (email+price+amount)", {
+            orderNumber: order.orderNumber,
+            eventId,
+            customerEmail,
+            priceId,
+          });
         }
       }
 
