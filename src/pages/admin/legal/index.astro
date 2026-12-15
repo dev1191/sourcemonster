@@ -2,12 +2,6 @@
 import { actions } from "astro:actions";
 import AdminLayout from "../../../layouts/AdminLayout.astro";
 import { getSiteSettings } from "../../../lib/settings";
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardContent,
-} from "../../../components/ui/card";
 import { Button, Toast, HtmlEditor } from "../../../components/ui";
 
 const result = Astro.getActionResult(actions.admin.saveLegalPages);
@@ -15,116 +9,184 @@ const successMessage = result?.data?.success ? "Legal pages updated successfully
 const errorMessage = result?.error ? result.error.message || "Failed to save legal pages." : "";
 
 const settings = await getSiteSettings();
+
+const pages = [
+  {
+    id: "terms",
+    label: "Terms & Conditions",
+    slug: "/terms",
+    name: "legal_terms_html",
+    value: settings.legal_terms_html || "",
+    placeholder: "Leave empty to use default Terms & Conditions...",
+  },
+  {
+    id: "privacy",
+    label: "Privacy Policy",
+    slug: "/privacy",
+    name: "legal_privacy_html",
+    value: settings.legal_privacy_html || "",
+    placeholder: "Leave empty to use default Privacy Policy...",
+  },
+  {
+    id: "refund",
+    label: "Refund Policy",
+    slug: "/refund-policy",
+    name: "legal_refund_html",
+    value: settings.legal_refund_html || "",
+    placeholder: "Leave empty to use default Refund Policy...",
+  },
+  {
+    id: "support",
+    label: "Support Policy",
+    slug: "/support-policy",
+    name: "legal_support_html",
+    value: settings.legal_support_html || "",
+    placeholder: "Leave empty to use default Support Policy...",
+  },
+  {
+    id: "maintenance",
+    label: "Maintenance Policy",
+    slug: "/maintenance-policy",
+    name: "legal_maintenance_html",
+    value: settings.legal_maintenance_html || "",
+    placeholder: "Leave empty to use default Maintenance Policy...",
+  },
+];
 ---
 
 <AdminLayout title="Legal Pages | SourceMonster Admin" activeNav="legal">
-  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200 dark:border-slate-800">
-    <div>
-      <h1 class="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-        Legal &amp; Compliance Pages
-      </h1>
-      <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
-        Manage content for{" "}
-        <a
-          href="/terms"
-          target="_blank"
-          class="text-primary hover:underline font-mono"
-        >
-          /terms
-        </a>
-        ,{" "}
-        <a
-          href="/privacy"
-          target="_blank"
-          class="text-primary hover:underline font-mono"
-        >
-          /privacy
-        </a>
-        , and{" "}
-        <a
-          href="/refund-policy"
-          target="_blank"
-          class="text-primary hover:underline font-mono"
-        >
-          /refund-policy
-        </a>
-        .
-      </p>
-    </div>
-  </div>
-
   <Toast variant="success" message={successMessage} />
   <Toast variant="error" message={errorMessage} />
 
-  <form method="POST" class="my-6 space-y-6 max-w-7xl">
-    <Card class="bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800/80 rounded-2xl shadow-sm dark:shadow-xl">
-      <CardHeader>
-        <CardTitle class="text-xs font-bold text-primary uppercase tracking-wider flex items-center gap-2">
-          <i data-lucide="file-text" class="w-4 h-4"></i>
-          Paddle Verification &amp; Legal Policies
-        </CardTitle>
-      </CardHeader>
-      <CardContent class="space-y-6 pt-2">
-        <p class="text-xs text-slate-500 dark:text-slate-400">
-          Leave any editor blank to use the built-in default template.
+  <form method="POST" action={actions.admin.saveLegalPages} class="max-w-7xl space-y-6">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200 dark:border-slate-800">
+      <div>
+        <h1 class="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+          Legal &amp; Compliance Pages
+        </h1>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+          Edit each compliance page below. Leave any editor blank to use the built-in default template.
         </p>
+      </div>
 
-        <div>
-          <HtmlEditor
-            name="legal_terms_html"
-            label="Terms & Conditions (/terms)"
-            value={settings.legal_terms_html || ""}
-            minHeight="180px"
-            placeholder="Leave empty to use default Terms & Conditions..."
-          />
-        </div>
-
-        <div>
-          <HtmlEditor
-            name="legal_privacy_html"
-            label="Privacy Policy (/privacy)"
-            value={settings.legal_privacy_html || ""}
-            minHeight="180px"
-            placeholder="Leave empty to use default Privacy Policy..."
-          />
-        </div>
-
-        <div>
-          <HtmlEditor
-            name="legal_refund_html"
-            label="Refund Policy (/refund-policy)"
-            value={settings.legal_refund_html || ""}
-            minHeight="180px"
-            placeholder="Leave empty to use default Refund Policy..."
-          />
-        </div>
-
-        <div>
-          <HtmlEditor
-            name="legal_support_html"
-            label="Support Policy (/support-policy)"
-            value={settings.legal_support_html || ""}
-            minHeight="180px"
-            placeholder="Leave empty to use default Support Policy..."
-          />
-        </div>
-
-        <div>
-          <HtmlEditor
-            name="legal_maintenance_html"
-            label="Maintenance Policy (/maintenance-policy)"
-            value={settings.legal_maintenance_html || ""}
-            minHeight="180px"
-            placeholder="Leave empty to use default Maintenance Policy..."
-          />
-        </div>
-      </CardContent>
-    </Card>
-
-    <div class="flex items-center justify-end gap-3 pt-4">
       <Button type="submit" variant="primary" size="default" icon="save">
-        Save Legal Pages
+        Save All Pages
+      </Button>
+    </div>
+
+    <!-- Tabs Navigation -->
+    <div
+      role="tablist"
+      aria-label="Compliance Pages"
+      class="flex flex-wrap items-center gap-1.5 p-1.5 rounded-2xl bg-slate-100 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800"
+    >
+      {pages.map((page, index) => (
+        <button
+          type="button"
+          role="tab"
+          id={`tab-${page.id}`}
+          aria-controls={`panel-${page.id}`}
+          aria-selected={index === 0 ? "true" : "false"}
+          data-tab-target={page.id}
+          class={`legal-tab px-4 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+            index === 0
+              ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm"
+              : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+          }`}
+        >
+          {page.label}
+        </button>
+      ))}
+    </div>
+
+    <!-- Tab Panels (all rendered in DOM so form POST submits all 5) -->
+    <div class="rounded-2xl bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800/80 shadow-sm dark:shadow-xl overflow-hidden">
+      {pages.map((page, index) => (
+        <section
+          role="tabpanel"
+          id={`panel-${page.id}`}
+          aria-labelledby={`tab-${page.id}`}
+          data-tab-panel={page.id}
+          hidden={index !== 0}
+          class="p-6 space-y-4"
+        >
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100 dark:border-slate-800">
+            <div>
+              <h2 class="text-base font-bold text-slate-900 dark:text-white">
+                {page.label}
+              </h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">
+                Public URL:{" "}
+                <a
+                  href={page.slug}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-primary hover:underline font-mono"
+                >
+                  {page.slug}
+                </a>
+              </p>
+            </div>
+            <a
+              href={page.slug}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-primary dark:hover:text-primary transition-colors"
+            >
+              <span>Preview Page</span>
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            </a>
+          </div>
+
+          <HtmlEditor
+            name={page.name}
+            label={`${page.label} Content`}
+            value={page.value}
+            minHeight="380px"
+            placeholder={page.placeholder}
+          />
+        </section>
+      ))}
+    </div>
+
+    <div class="flex items-center justify-end gap-3 pt-2">
+      <Button type="submit" variant="primary" size="default" icon="save">
+        Save All Pages
       </Button>
     </div>
   </form>
+
+  <script is:inline>
+    (function () {
+      const tabs = Array.from(document.querySelectorAll("[data-tab-target]"));
+      const panels = Array.from(document.querySelectorAll("[data-tab-panel]"));
+
+      function activateTab(targetId) {
+        tabs.forEach((tab) => {
+          const isActive = tab.getAttribute("data-tab-target") === targetId;
+          tab.setAttribute("aria-selected", isActive ? "true" : "false");
+          if (isActive) {
+            tab.classList.add("bg-white", "dark:bg-slate-800", "text-slate-900", "dark:text-white", "shadow-sm");
+            tab.classList.remove("text-slate-600", "dark:text-slate-400");
+          } else {
+            tab.classList.remove("bg-white", "dark:bg-slate-800", "text-slate-900", "dark:text-white", "shadow-sm");
+            tab.classList.add("text-slate-600", "dark:text-slate-400");
+          }
+        });
+
+        panels.forEach((panel) => {
+          const isActive = panel.getAttribute("data-tab-panel") === targetId;
+          panel.hidden = !isActive;
+        });
+      }
+
+      tabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          const targetId = tab.getAttribute("data-tab-target");
+          if (targetId) activateTab(targetId);
+        });
+      });
+    })();
+  </script>
 </AdminLayout>
