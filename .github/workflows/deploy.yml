@@ -1,5 +1,9 @@
 name: CI/CD Pipeline
 
+# ⚠️ REQUIRED SECRET: Add GHCR_PAT in repository Settings > Secrets and variables > Actions
+# Create a Personal Access Token with these scopes: write:packages, read:packages, delete:packages
+# This PAT is needed because GITHUB_TOKEN cannot create packages under an organization namespace.
+
 on:
   push:
     branches:
@@ -47,7 +51,7 @@ jobs:
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+          password: ${{ secrets.GHCR_PAT }}
 
       - name: Build and push Docker image with layer caching
         uses: docker/build-push-action@v6
@@ -88,7 +92,7 @@ jobs:
 
             # 3. Log in to GitHub Container Registry on VPS
             echo "🔐 Logging in to GHCR..."
-            echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+            echo "${{ secrets.GHCR_PAT }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
 
             # 4. Pull pre-built image (no rebuild on VPS — much faster)
             echo "📥 Pulling pre-built Docker image..."
