@@ -17,9 +17,7 @@ services:
       retries: 10
 
   app:
-    build:
-      context: .
-      target: runtime
+    image: ghcr.io/dev1191/sourcemonster:latest
     restart: unless-stopped
     env_file: .env
     environment:
