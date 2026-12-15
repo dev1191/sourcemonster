@@ -4,7 +4,7 @@ import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select } from "@/components/ui/select";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { actions } from "astro:actions";
 import { useEffect, useState } from "react";
@@ -101,7 +101,7 @@ export function CheckoutForm({
                 type="text"
                 placeholder="John Doe"
                 required
-                className="text-sm"
+                className="w-full bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.08] focus:border-primary dark:focus:border-primary p-3.5 rounded-2xl outline-none transition text-sm text-slate-900 dark:text-white h-auto"
               />
             </div>
             <div className="space-y-1">
@@ -111,7 +111,7 @@ export function CheckoutForm({
                 type="email"
                 placeholder="john@example.com"
                 required
-                className="text-sm"
+                className="w-full bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.08] focus:border-primary dark:focus:border-primary p-3.5 rounded-2xl outline-none transition text-sm text-slate-900 dark:text-white h-auto"
               />
             </div>
           </div>
@@ -123,18 +123,18 @@ export function CheckoutForm({
                 name="customerWhatsApp"
                 type="tel"
                 placeholder="+1 234 567 8900"
-                className="text-sm"
+                className="w-full bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.08] focus:border-primary dark:focus:border-primary p-3.5 rounded-2xl outline-none transition text-sm text-slate-900 dark:text-white h-auto"
               />
             </div>
             <div className="space-y-1">
               <Label>Country</Label>
-              <Select name="customerCountry" defaultValue="US" required>
+              <NativeSelect className="w-full bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.08] focus:border-primary dark:focus:border-primary p-3.5 rounded-2xl outline-none transition text-sm text-slate-900 dark:text-white h-auto"  name="customerCountry" defaultValue="US" required>
                 {COUNTRIES.map((c) => (
-                  <Select.Item key={c.code} value={c.code}>
+                  <NativeSelectOption key={c.code} value={c.code}>
                     {c.name}
-                  </Select.Item>
+                  </NativeSelectOption>
                 ))}
-              </Select>
+              </NativeSelect>
             </div>
           </div>
 
@@ -144,7 +144,7 @@ export function CheckoutForm({
               name="customerAddress"
               type="text"
               placeholder="Street address, city, postal code"
-              className="text-sm"
+              className="w-full bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.08] focus:border-primary dark:focus:border-primary p-3.5 rounded-2xl outline-none transition text-sm text-slate-900 dark:text-white h-auto"
             />
             <p className="text-xs text-slate-500">
               Used for invoicing and tax calculation only.
@@ -163,7 +163,7 @@ export function CheckoutForm({
             <Button
               type="submit"
               disabled={isPending}
-              className="w-full py-4 text-lg font-bold bg-primary text-white"
+              className="w-full bg-primary hover:bg-orange-600 active:scale-95 text-white py-3.5 sm:py-4 rounded-full font-semibold text-sm sm:text-base shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/40 transition-all flex items-center justify-center gap-2 cursor-pointer h-auto"
             >
               {isPending ? "Creating Order…" : "Continue to Payment"}
             </Button>
