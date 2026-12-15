@@ -9,10 +9,17 @@ interface Props {
 }
 
 const { projectTitle, projectSlug, pricingPlans = [] } = Astro.props;
+const paddleEnv = process.env.PUBLIC_PADDLE_ENV || import.meta.env.PUBLIC_PADDLE_ENV || "sandbox";
+const paddleClientToken = process.env.PUBLIC_PADDLE_CLIENT_TOKEN || import.meta.env.PUBLIC_PADDLE_CLIENT_TOKEN || "";
 ---
 
 {pricingPlans.length > 0 && (
-  <section id="pricing" class="mt-20 pt-16 border-t border-slate-200 dark:border-white/[0.08]">
+  <section
+    id="pricing"
+    data-paddle-env={paddleEnv}
+    data-paddle-token={paddleClientToken}
+    class="mt-20 pt-16 border-t border-slate-200 dark:border-white/[0.08]"
+  >
     <div class="text-center max-w-2xl mx-auto mb-12">
       <h2 class="text-2xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
         Choose Your Package
@@ -58,7 +65,10 @@ const { projectTitle, projectSlug, pricingPlans = [] } = Astro.props;
               )}
 
               <div class="my-6 flex items-baseline gap-2.5 flex-wrap">
-                <span class="text-4xl font-black text-slate-900 dark:text-white tracking-tight">
+                <span
+                  data-paddle-price-display={plan.paddlePriceId || ""}
+                  class="text-4xl font-black text-slate-900 dark:text-white tracking-tight"
+                >
                   ${finalPrice.toFixed(2).replace(/\.00$/, "")}
                 </span>
                 {hasDisc && (
@@ -103,3 +113,62 @@ const { projectTitle, projectSlug, pricingPlans = [] } = Astro.props;
     </div>
   </section>
 )}
+
+<script>
+  (async function () {
+    const section = document.querySelector("[data-paddle-token]");
+    const paddleEnv = section?.getAttribute("data-paddle-env") || "sandbox";
+    const token = (section?.getAttribute("data-paddle-token") || "").trim();
+    if (!token) return;
+
+    const priceEls = Array.from(
+      document.querySelectorAll("[data-paddle-price-display]")
+    ).filter((el) => el.getAttribute("data-paddle-price-display")?.startsWith("pri_"));
+
+    if (priceEls.length === 0) return;
+
+    const uniquePriceIds = Array.from(
+      new Set(priceEls.map((el) => el.getAttribute("data-paddle-price-display")))
+    );
+
+    try {
+      if (!window.Paddle) {
+        await new Promise((resolve, reject) => {
+          const s = document.createElement("script");
+          s.src = "https://cdn.paddle.com/paddle/v2/paddle.js";
+          s.async = true;
+          s.onload = resolve;
+          s.onerror = reject;
+          document.head.appendChild(s);
+        });
+      }
+
+      if (!window.__paddleInitialized) {
+        if (paddleEnv === "sandbox") {
+          window.Paddle?.Environment?.set("sandbox");
+        }
+        window.Paddle?.Initialize?.({ token });
+        window.__paddleInitialized = true;
+      }
+
+      const preview = await window.Paddle?.PricePreview?.({
+        items: uniquePriceIds.map((priceId) => ({ priceId, quantity: 1 })),
+      });
+
+      const lineItems = preview?.data?.details?.lineItems || [];
+      for (const item of lineItems) {
+        const pid = item.price?.id;
+        const formatted = item.formattedTotals?.total;
+        if (pid && formatted) {
+          document
+            .querySelectorAll(`[data-paddle-price-display="${pid}"]`)
+            .forEach((el) => {
+              el.textContent = formatted;
+            });
+        }
+      }
+    } catch {
+      // Keep fallback USD price if PricePreview fails
+    }
+  })();
+</script>
