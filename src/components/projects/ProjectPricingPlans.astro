@@ -1,6 +1,5 @@
 ---
 import type { ProjectPricingPlan } from "../../lib/db/schema/projects";
-import { PaddleCheckoutButton } from "./PaddleCheckoutButton";
 
 interface Props {
   projectTitle: string;
@@ -95,18 +94,16 @@ const paddleClientToken = process.env.PUBLIC_PADDLE_CLIENT_TOKEN || import.meta.
               )}
             </div>
 
-            <PaddleCheckoutButton
-              client:load
-              priceId={plan.paddlePriceId}
-              projectSlug={projectSlug || undefined}
-              label={`Buy Now — $${finalPrice.toFixed(2).replace(/\.00$/, "")}`}
-              variant={plan.isPopular ? "default" : "secondary"}
-              className={`w-full py-6 rounded-full text-sm font-bold cursor-pointer ${
+            <a
+              href={plan.paddlePriceId && projectSlug ? `/checkout/${projectSlug}/${plan.paddlePriceId}` : "/#contact"}
+              class={`inline-flex items-center justify-center w-full py-3.5 px-6 rounded-full text-sm font-bold cursor-pointer transition-all ${
                 plan.isPopular
                   ? "bg-primary hover:bg-orange-600 text-white shadow-lg shadow-primary/25"
-                  : ""
+                  : "bg-slate-100 dark:bg-white/[0.06] hover:bg-slate-200 dark:hover:bg-white/[0.1] text-slate-900 dark:text-white"
               }`}
-            />
+            >
+              {`Buy Now — $${finalPrice.toFixed(2).replace(/\.00$/, "")}`}
+            </a>
           </div>
         );
       })}
