@@ -8,3 +8,4 @@ export * from "./testimonials";
 export * from "./portfolio";
 export * from "./site-settings";
 export * from "./faqs";
+export * from "./paddle-webhook-events";
