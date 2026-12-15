@@ -252,11 +252,11 @@ export const server = {
     saveLegalPages: defineAction({
       accept: "form",
       input: z.object({
-        legal_terms_html: z.string().optional().default(""),
-        legal_privacy_html: z.string().optional().default(""),
-        legal_refund_html: z.string().optional().default(""),
-        legal_support_html: z.string().optional().default(""),
-        legal_maintenance_html: z.string().optional().default(""),
+        legal_terms_html: z.string().nullish().transform((v) => v ?? ""),
+        legal_privacy_html: z.string().nullish().transform((v) => v ?? ""),
+        legal_refund_html: z.string().nullish().transform((v) => v ?? ""),
+        legal_support_html: z.string().nullish().transform((v) => v ?? ""),
+        legal_maintenance_html: z.string().nullish().transform((v) => v ?? ""),
       }),
       handler: async (input, context) => {
         if (!context.locals.adminUser) {

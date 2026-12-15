@@ -83,7 +83,7 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   // ── Idempotency: skip already-processed events ──────────────────────
-  const eventId = eventData?.id;
+  const eventId = eventData?.eventId || eventData?.id;
   if (!eventId) {
     logger.warn("Paddle webhook event missing ID", {
       eventType: eventData?.eventType,
