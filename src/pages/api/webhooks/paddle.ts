@@ -167,6 +167,20 @@ export const POST: APIRoute = async ({ request }) => {
           customOrderNumber,
           priceId,
           customerEmail,
+          // Diagnostic: log full Paddle transaction structure
+          txCustomer: tx.customer ? {
+            email: tx.customer.email,
+            id: tx.customer.id,
+            name: tx.customer.name,
+          } : null,
+          txItems: tx.items ? tx.items.map((item: any) => ({
+            priceId: item.price?.id,
+            unitPrice: item.unit_price,
+            quantity: item.quantity,
+          })) : null,
+          txCurrency: tx.currency,
+          txStatus: tx.status,
+          txCustomData: tx.custom_data,
         });
         // Still record event to prevent retries
         await db.insert(paddleWebhookEvents).values({
