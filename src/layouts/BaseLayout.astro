@@ -4,6 +4,7 @@ import { getSiteSettings } from "../lib/settings";
 import faviconIco from "../assets/images/favicon.ico";
 import favicon32 from "../assets/images/favicon-32x32.png";
 import appleTouchIcon from "../assets/images/apple-touch-icon-180x180.png";
+import CookieConsent from "../components/CookieConsent.astro";
 
 interface Props {
 	title?: string;
@@ -74,20 +75,38 @@ const ogImage = image
 		<meta name="twitter:description" content={description} />
 		<meta name="twitter:image" content={ogImage} />
 
-		<!-- Google Analytics (gtag.js) -->
-		<script is:inline
-			async
-			src="https://www.googletagmanager.com/gtag/js?id=G-J17XMFEZDH"
+		<!-- Google Analytics (gtag.js) - loaded only after cookie consent -->
+		<script
+			is:inline
+			id="ga-script"
+			data-consent-pending
 		></script>
 		<script is:inline>
-			window.dataLayer = window.dataLayer || [];
-			function gtag() {
-				dataLayer.push(arguments);
-			}
-			gtag("js", new Date());
-			gtag("config", "G-J17XMFEZDH");
-			gtag("config", "G-N3TWWTZ276");
-			gtag("config", "AW-323793960");
+			(function () {
+				const CONSENT_KEY = "sm:cookie_consent";
+				const existing = localStorage.getItem(CONSENT_KEY);
+				const gaScript = document.getElementById("ga-script");
+
+				if (existing === "accepted" && gaScript) {
+					gaScript.src =
+						"https://www.googletagmanager.com/gtag/js?id=G-J17XMFEZDH";
+					gaScript.async = true;
+					gaScript.removeAttribute("data-consent-pending");
+					document.head.appendChild(gaScript);
+
+					gaScript.onload = () => {
+						window.dataLayer = window.dataLayer || [];
+						function gtag() {
+							dataLayer.push(arguments);
+						}
+						window.gtag = gtag;
+						gtag("js", new Date());
+						gtag("config", "G-J17XMFEZDH");
+						gtag("config", "G-N3TWWTZ276");
+						gtag("config", "AW-323793960");
+					};
+				}
+			})();
 		</script>
 
 		<!-- Meta Verifications -->
@@ -129,5 +148,7 @@ const ogImage = image
 				offset: 60,
 			});
 		</script>
+
+		<CookieConsent />
 	</body>
 </html>

@@ -1,0 +1,103 @@
+---
+interface Props {
+  show?: boolean;
+}
+
+const { show = true } = Astro.props;
+---
+{show && (
+  <div
+    id="cookie-consent"
+    class="fixed bottom-0 left-0 right-0 z-50 bg-slate-900 dark:bg-slate-950 border-t border-slate-800/50 p-4 sm:p-6 shadow-2xl dark:shadow-slate-900/50 transition-all duration-300 transform translate-y-0"
+  >
+    <div class="max-w-2xl mx-auto grid grid-cols-1 sm:grid-cols-12 gap-4 sm:gap-0 items-center sm:items-start">
+      <div class="sm:col-span-8">
+        <h3 class="text-sm font-bold text-slate-100 dark:text-slate-100 mb-1">
+          We use cookies
+        </h3>
+        <p class="text-xs text-slate-400 dark:text-slate-400 leading-relaxed">
+          We use Google Analytics and similar technologies to analyze traffic
+          and improve your experience. By continuing to use our site, you agree
+          to our use of cookies.
+        </p>
+        <p class="text-[10px] text-slate-500 dark:text-slate-500 mt-1">
+          <a
+            href="/privacy"
+            class="text-primary hover:underline underline-offset-2"
+            >Privacy Policy</a
+          >
+        </p>
+      </div>
+      <div class="sm:col-span-4 flex flex-col sm:flex-row gap-2 justify-end sm:justify-start">
+        <button
+          id="cookie-decline"
+          class="px-4 py-2 text-xs font-medium text-slate-300 dark:text-slate-300 bg-transparent hover:bg-slate-800 dark:hover:bg-slate-800/50 rounded-lg transition border border-slate-700 dark:border-slate-700"
+        >
+          Decline
+        </button>
+        <button
+          id="cookie-accept"
+          class="px-4 py-2 text-xs font-medium text-white bg-primary hover:bg-orange-600 dark:bg-primary dark:hover:bg-orange-600 rounded-lg transition shadow-md shadow-primary/20"
+        >
+          Accept
+        </button>
+      </div>
+    </div>
+  </div>
+)}
+
+<script>
+  (function () {
+    const CONSENT_KEY = "sm:cookie_consent";
+    const banner = document.getElementById("cookie-consent");
+    const acceptBtn = document.getElementById("cookie-accept");
+    const declineBtn = document.getElementById("cookie-decline");
+
+    if (!banner || !acceptBtn || !declineBtn) return;
+
+    // Check if user already made a choice
+    const existingConsent = localStorage.getItem(CONSENT_KEY);
+    if (existingConsent) {
+      banner.style.display = "none";
+      // If previously accepted, initialize analytics
+      if (existingConsent === "accepted") {
+        initAnalytics();
+      }
+      return;
+    }
+
+    acceptBtn.addEventListener("click", () => {
+      localStorage.setItem(CONSENT_KEY, "accepted");
+      banner.style.display = "none";
+      initAnalytics();
+    });
+
+    declineBtn.addEventListener("click", () => {
+      localStorage.setItem(CONSENT_KEY, "declined");
+      banner.style.display = "none";
+    });
+
+    function initAnalytics() {
+      // Only load Google Analytics if user accepted
+      if (window.gtag || typeof window.gtag === "function") return;
+
+      const script = document.createElement("script");
+      script.async = true;
+      script.src =
+        "https://www.googletagmanager.com/gtag/js?id=G-J17XMFEZDH";
+      document.head.appendChild(script);
+
+      script.onload = () => {
+        window.dataLayer = window.dataLayer || [];
+        function gtag() {
+          dataLayer.push(arguments);
+        }
+        window.gtag = gtag;
+        gtag("js", new Date());
+        gtag("config", "G-J17XMFEZDH");
+        gtag("config", "G-N3TWWTZ276");
+        gtag("config", "AW-323793960");
+      };
+    }
+  })();
+</script>
