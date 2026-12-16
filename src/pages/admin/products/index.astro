@@ -1,8 +1,8 @@
 ---
 import AdminLayout from "../../../layouts/AdminLayout.astro";
 import {
-  getAllAdminProjects,
-  getAllProjectPricingPlans,
+  getAllAdminProducts,
+  getAllProductPricingPlans,
 } from "../../../services";
 import {
   Button,
@@ -14,7 +14,7 @@ import {
   TableCell,
   Toast,
 } from "../../../components/ui";
-import { PricingPlansDrawer } from "../../../components/admin/projects/PricingPlansDrawer";
+import { ProductPricingPlans } from "../../../components/admin/products/ProductPricingPlans";
 import { Badge } from "../../../components/ui/badge";
 
 // Pricing plans are saved through the `admin.savePricingPlans` Astro Action
@@ -23,8 +23,8 @@ const successMessage = Astro.url.searchParams.has("pricing_saved")
   ? "Pricing plans updated successfully!"
   : "";
 
-const allProjects = await getAllAdminProjects();
-const pricingPlansMap = await getAllProjectPricingPlans();
+const allProjects = await getAllAdminProducts();
+const pricingPlansMap = await getAllProductPricingPlans();
 ---
 
 <AdminLayout title="Projects | SourceMonster Admin" activeNav="projects">
@@ -178,3 +178,4 @@ const pricingPlansMap = await getAllProjectPricingPlans();
     </TableBody>
   </Table>
 </AdminLayout>
+

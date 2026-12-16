@@ -2,18 +2,18 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Navbar from "../../components/Navbar.astro";
 import Footer from "../../components/Footer.astro";
-import { getProjectBySlug } from "../../services";
+import { getProductBySlug } from "../../services";
 import { sanitizeHtmlContent, toJsonLd } from "../../lib/sanitize";
 import Prose from "../../components/ui/Prose.astro";
 import {
-  ProjectHero,
-  ProjectCover,
-  ProjectGallery,
-  ProjectNavTabs,
-  ProjectChangelogs,
-  ProjectSidebar,
-} from "../../components/projects";
-import ProjectPricingPlans from "../../components/projects/ProjectPricingPlans.astro";
+  ProductHero,
+  ProductCover,
+  ProductGallery,
+  ProductNavTabs,
+  ProductChangelogs,
+  ProductSidebar,
+} from "../../components/products";
+import ProductPricingPlans from "../../components/products/ProductPricingPlans.astro";
 
 const { slug } = Astro.params;
 

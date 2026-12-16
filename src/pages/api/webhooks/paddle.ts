@@ -4,7 +4,7 @@ import { Resend } from "resend";
 import { and, eq } from "drizzle-orm";
 import { db } from "../../../lib/db";
 import {
-  projectPricingPlans,
+  ProductPricingPlans,
   projects,
   paddleWebhookEvents,
   orders,
@@ -269,13 +269,13 @@ export const POST: APIRoute = async ({ request }) => {
       if (resend && customerEmail && !order.emailSent) {
         const [plan] = await db
           .select({
-            planName: projectPricingPlans.name,
+            planName: ProductPricingPlans.name,
             projectTitle: projects.title,
             projectSlug: projects.slug,
           })
-          .from(projectPricingPlans)
-          .leftJoin(projects, eq(projectPricingPlans.projectId, projects.id))
-          .where(eq(projectPricingPlans.paddlePriceId, priceId))
+          .from(ProductPricingPlans)
+          .leftJoin(projects, eq(ProductPricingPlans.projectId, projects.id))
+          .where(eq(ProductPricingPlans.paddlePriceId, priceId))
           .limit(1);
 
         const productTitle = plan
@@ -355,3 +355,4 @@ export const POST: APIRoute = async ({ request }) => {
     });
   }
 };
+

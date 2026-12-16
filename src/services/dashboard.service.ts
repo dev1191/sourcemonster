@@ -1,29 +1,29 @@
 import { db } from "../lib/db";
-import { projects, leads } from "../lib/db/schema";
+import { products, leads } from "../lib/db/schema";
 import { desc, eq, count } from "drizzle-orm";
 import { logger } from "../lib/logger";
 
 export interface DashboardMetrics {
-  totalProjectsCount: number;
-  publishedProjectsCount: number;
+  totalProductsCount: number;
+  publishedProductsCount: number;
   totalProductsCount: number;
   publishedProductsCount: number;
   totalLeadsCount: number;
   newLeadsCount: number;
-  recentProjects: Array<typeof projects.$inferSelect>;
-  recentProducts: Array<typeof projects.$inferSelect>;
+  recentProducts: Array<typeof products.$inferSelect>;
+  recentProducts: Array<typeof products.$inferSelect>;
   recentLeads: Array<typeof leads.$inferSelect>;
 }
 
 export async function getDashboardMetrics(): Promise<DashboardMetrics> {
   try {
-    const [projectsCountRes] = await db.select({ value: count() }).from(projects);
-    const totalProjectsCount = projectsCountRes?.value ?? 0;
+    const [productsCountRes] = await db.select({ value: count() }).from(products);
+    const totalProjectsCount = productsCountRes?.value ?? 0;
 
     const [publishedRes] = await db
       .select({ value: count() })
-      .from(projects)
-      .where(eq(projects.status, "published"));
+      .from(products)
+      .where(eq(products.status, "published"));
     const publishedProjectsCount = publishedRes?.value ?? 0;
 
     const [leadsCountRes] = await db.select({ value: count() }).from(leads);
@@ -37,8 +37,8 @@ export async function getDashboardMetrics(): Promise<DashboardMetrics> {
 
     const recentProjects = await db
       .select()
-      .from(projects)
-      .orderBy(desc(projects.updatedAt))
+      .from(products)
+      .orderBy(desc(products.updatedAt))
       .limit(5);
 
     const recentLeads = await db
@@ -48,14 +48,11 @@ export async function getDashboardMetrics(): Promise<DashboardMetrics> {
       .limit(5);
 
     return {
-      totalProjectsCount,
-      publishedProjectsCount,
-      totalProductsCount: totalProjectsCount,
-      publishedProductsCount: publishedProjectsCount,
+      totalProductsCount,
+      publishedProductsCount,
       totalLeadsCount,
       newLeadsCount,
-      recentProjects,
-      recentProducts: recentProjects,
+      recentProducts,
       recentLeads,
     };
   } catch (error) {
@@ -64,13 +61,10 @@ export async function getDashboardMetrics(): Promise<DashboardMetrics> {
       action: "getDashboardMetrics",
     });
     return {
-      totalProjectsCount: 0,
-      publishedProjectsCount: 0,
       totalProductsCount: 0,
       publishedProductsCount: 0,
       totalLeadsCount: 0,
       newLeadsCount: 0,
-      recentProjects: [],
       recentProducts: [],
       recentLeads: [],
     };

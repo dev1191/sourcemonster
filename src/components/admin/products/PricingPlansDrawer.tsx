@@ -5,12 +5,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import type { ProjectPricingPlan } from "@/lib/db/schema/projects";
+import type { ProductPricingPlan } from "@/lib/db/schema/products";
 
 interface PricingPlansDrawerProps {
   projectId: string;
   projectTitle: string;
-  initialPlans: ProjectPricingPlan[];
+  initialPlans: ProductPricingPlan[];
 }
 
 interface PlanDraft {
@@ -298,3 +298,4 @@ export function PricingPlansDrawer({
     </>
   );
 }
+

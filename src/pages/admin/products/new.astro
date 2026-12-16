@@ -1,18 +1,18 @@
 ---
 import AdminLayout from "../../../layouts/AdminLayout.astro";
-import { createProject, createProjectChangeLog } from "../../../services";
+import { createProduct, createProductChangeLog } from "../../../services";
 import { slugify } from "../../../lib/utils";
-import { parseProjectFormData } from "../../../lib/validation/project";
+import { parseProductFormData } from "../../../lib/validation/project";
 import { Button, Toast } from "../../../components/ui";
 import {
-  ProjectGeneralInfo,
-  ProjectFeaturesTech,
-  ProjectMediaUpload,
-  ProjectSidebarStatus,
-  ProjectLinksVersion,
-  ProjectSeoSection,
-  ProjectInitialChangelog,
-} from "../../../components/admin/projects";
+  ProductGeneralInfo,
+  ProductFeaturesTech,
+  ProductMediaUpload,
+  ProductSidebarStatus,
+  ProductLinksVersion,
+  ProductSeoSection,
+  ProductInitialChangelog,
+} from "../../../components/admin/products";
 
 let errorMessage = "";
 
@@ -20,7 +20,7 @@ if (Astro.request.method === "POST") {
   try {
     const formData = await Astro.request.formData();
 
-    const parsed = parseProjectFormData(formData);
+    const parsed = parseProductFormData(formData);
     if (!parsed.slug && parsed.title) {
       parsed.slug = slugify(parsed.title);
     }
@@ -49,7 +49,7 @@ if (Astro.request.method === "POST") {
       const changelogDate = initialChangelogDateRaw
         ? new Date(initialChangelogDateRaw)
         : new Date();
-      await createProjectChangeLog({
+      await createProductChangeLog({
         projectId: newProject.id,
         version: initialChangelogVersion || newProject.version || "v1.0.0",
         content: initialChangelog,
@@ -121,17 +121,17 @@ if (Astro.request.method === "POST") {
   >
     <!-- Left Column: Core Project Content (8 Columns) -->
     <div class="lg:col-span-8 space-y-8 min-w-0">
-      <ProjectGeneralInfo />
-      <ProjectFeaturesTech />
-      <ProjectMediaUpload isEdit={false} />
-      <ProjectInitialChangelog />
+      <ProductGeneralInfo />
+      <ProductFeaturesTech />
+      <ProductMediaUpload isEdit={false} />
+      <ProductInitialChangelog />
     </div>
 
     <!-- Right Column: Sticky Sidebar (4 Columns) -->
     <div class="lg:col-span-4 space-y-6 lg:sticky lg:top-6 self-start min-w-0">
-      <ProjectSidebarStatus isEdit={false} />
-      <ProjectLinksVersion />
-      <ProjectSeoSection />
+      <ProductSidebarStatus isEdit={false} />
+      <ProductLinksVersion />
+      <ProductSeoSection />
     </div>
   </form>
 
@@ -168,3 +168,4 @@ if (Astro.request.method === "POST") {
     }
   </script>
 </AdminLayout>
+

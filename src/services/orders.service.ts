@@ -1,6 +1,6 @@
 import { desc, eq } from "drizzle-orm";
 import { db } from "../lib/db";
-import { orders, projects, projectPricingPlans } from "../lib/db/schema";
+import { orders, products, productPricingPlans } from "../lib/db/schema";
 
 export async function getOrders() {
   return db
@@ -12,15 +12,15 @@ export async function getOrders() {
       customerEmail: orders.customerEmail,
       amount: orders.amount,
       currency: orders.currency,
-      projectTitle: projects.title,
-      projectSlug: projects.slug,
+      projectTitle: products.title,
+      projectSlug: products.slug,
       paddleTransactionId: orders.paddleTransactionId,
       emailSent: orders.emailSent,
       createdAt: orders.createdAt,
       completedAt: orders.completedAt,
     })
     .from(orders)
-    .innerJoin(projects, eq(projects.id, orders.projectId))
+    .innerJoin(products, eq(products.id, orders.projectId))
     .orderBy(desc(orders.createdAt));
 }
 
@@ -37,9 +37,9 @@ export async function getOrderByNumber(orderNumber: string) {
       customerAddress: orders.customerAddress,
       amount: orders.amount,
       currency: orders.currency,
-      projectTitle: projects.title,
-      projectSlug: projects.slug,
-      paddlePriceId: projectPricingPlans.paddlePriceId,
+      projectTitle: products.title,
+      projectSlug: products.slug,
+      paddlePriceId: ProductPricingPlans.paddlePriceId,
       paddleTransactionId: orders.paddleTransactionId,
       downloadUrl: orders.downloadUrl,
       emailSent: orders.emailSent,
@@ -47,10 +47,10 @@ export async function getOrderByNumber(orderNumber: string) {
       completedAt: orders.completedAt,
     })
     .from(orders)
-    .innerJoin(projects, eq(projects.id, orders.projectId))
+    .innerJoin(products, eq(products.id, orders.projectId))
     .leftJoin(
-      projectPricingPlans,
-      eq(projectPricingPlans.paddlePriceId, orders.priceId)
+      ProductPricingPlans,
+      eq(ProductPricingPlans.paddlePriceId, orders.priceId)
     )
     .where(eq(orders.orderNumber, orderNumber))
     .limit(1);
@@ -61,3 +61,4 @@ export async function getOrderByNumber(orderNumber: string) {
 export async function deleteOrderById(id: string) {
   await db.delete(orders).where(eq(orders.id, id));
 }
+

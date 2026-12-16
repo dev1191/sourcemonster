@@ -2,7 +2,7 @@
 import AdminLayout from "../../../layouts/AdminLayout.astro";
 import { eq, desc } from "drizzle-orm";
 import { db } from "../../../lib/db";
-import { orders, projects, projectPricingPlans } from "../../../lib/db/schema";
+import { orders, projects, ProductPricingPlans } from "../../../lib/db/schema";
 import { actions } from "astro:actions";
 import {
   Table,
@@ -238,3 +238,4 @@ const statusBadgeConfig: Record<string, string> = {
   </Table>
 </AdminLayout>
 ---
+

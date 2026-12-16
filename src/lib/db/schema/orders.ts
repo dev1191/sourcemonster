@@ -1,12 +1,12 @@
 import { pgTable, uuid, varchar, text, numeric, boolean, timestamp } from "drizzle-orm/pg-core";
-import { projects } from "./projects";
+import { products } from "./products";
 
 export const orders = pgTable("orders", {
   id: uuid("id").primaryKey().defaultRandom(),
   orderNumber: varchar("order_number", { length: 50 }).notNull().unique(),
   projectId: uuid("project_id")
     .notNull()
-    .references(() => projects.id, { onDelete: "cascade" }),
+    .references(() => products.id, { onDelete: "cascade" }),
   priceId: varchar("price_id", { length: 120 }).notNull(),
   amount: numeric("amount", { precision: 10, scale: 2 }).notNull(),
   currency: varchar("currency", { length: 3 }).notNull().default("USD"),

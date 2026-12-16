@@ -3,7 +3,7 @@ import AdminLayout from "../../../../layouts/AdminLayout.astro";
 import {
   getAllAdminAddons,
   deleteAddon,
-  getAllAdminProjects,
+  getAllAdminProducts,
 } from "../../../../services";
 import {
   Button,
@@ -35,7 +35,7 @@ if (Astro.request.method === "POST") {
 }
 
 const selectedProductId = Astro.url.searchParams.get("project") || Astro.url.searchParams.get("product") || "";
-const allProjectsList = await getAllAdminProjects();
+const allProjectsList = await getAllAdminProducts();
 const allAddons = await getAllAdminAddons(selectedProductId);
 ---
 
@@ -251,4 +251,5 @@ const allAddons = await getAllAdminAddons(selectedProductId);
     </TableBody>
   </Table>
 </AdminLayout>
+
 

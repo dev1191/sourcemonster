@@ -1,10 +1,10 @@
 ---
-import type { ProjectPricingPlan } from "../../lib/db/schema/projects";
+import type { ProductPricingPlan } from "../../lib/db/schema/products";
 
 interface Props {
   projectTitle: string;
   projectSlug?: string | null;
-  pricingPlans?: ProjectPricingPlan[];
+  pricingPlans?: ProductPricingPlan[];
 }
 
 const { projectTitle, projectSlug, pricingPlans = [] } = Astro.props;
@@ -169,3 +169,5 @@ const paddleClientToken = process.env.PUBLIC_PADDLE_CLIENT_TOKEN || import.meta.
     }
   })();
 </script>
+
+

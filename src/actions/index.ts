@@ -2,11 +2,11 @@ import { ActionError, defineAction } from "astro:actions";
 import { z } from "zod";
 import { Resend } from "resend";
 import { eq } from "drizzle-orm";
-import { captureLead, syncProjectPricingPlans } from "../services";
+import { captureLead, syncProductPricingPlans } from "../services";
 import { updateSiteSettings } from "../lib/settings";
 import { leadSubmissionSchema, escapeHtml } from "../lib/validation/lead";
 import { db } from "../lib/db";
-import { orders, projectPricingPlans, projects } from "../lib/db/schema";
+import { orders, productPricingPlans, products } from "../lib/db/schema";
 
 const resendApiKey =
   process.env.RESEND_API_KEY ||
@@ -156,11 +156,11 @@ export const server = {
       // Verify the price exists and get project info
       const [plan] = await db
         .select({
-          price: projectPricingPlans.price,
-          projectId: projectPricingPlans.projectId,
+          price: ProductPricingPlans.price,
+          projectId: ProductPricingPlans.projectId,
         })
-        .from(projectPricingPlans)
-        .where(eq(projectPricingPlans.paddlePriceId, input.priceId))
+        .from(ProductPricingPlans)
+        .where(eq(ProductPricingPlans.paddlePriceId, input.priceId))
         .limit(1);
 
       if (!plan) {
@@ -244,7 +244,7 @@ export const server = {
           });
         }
 
-        await syncProjectPricingPlans(projectId, plans);
+        await syncProductPricingPlans(projectId, plans);
         return { success: true, count: plans.length };
       },
     }),
@@ -358,15 +358,15 @@ export const server = {
         // Look up project and pricing plan for email template
         const [plan] = await db
           .select({
-            planName: projectPricingPlans.name,
-            projectTitle: projects.title,
-            projectSlug: projects.slug,
+            planName: productPricingPlans.name,
+            projectTitle: products.title,
+            projectSlug: products.slug,
           })
           .from(orders)
-          .innerJoin(projects, eq(projects.id, orders.projectId))
+          .innerJoin(products, eq(products.id, orders.productId))
           .leftJoin(
-            projectPricingPlans,
-            eq(projectPricingPlans.priceId, orders.priceId)
+            productPricingPlans,
+            eq(productPricingPlans.priceId, orders.priceId)
           )
           .where(eq(orders.orderNumber, orderNumber))
           .limit(1);
@@ -374,8 +374,8 @@ export const server = {
         const productTitle = plan
           ? `${plan.projectTitle || "SourceMonster"} — ${plan.planName}`
           : "Your SourceMonster Purchase";
-        const downloadLink = plan?.projectSlug
-          ? `${new URL(Astro.url?.href || "https://sourcemonster.in").origin}/projects/${plan.projectSlug}`
+        const downloadLink = plan?.productSlug
+          ? `${new URL(Astro.url?.href || "https://sourcemonster.in").origin}/products/${plan.productSlug}`
           : order.downloadUrl;
 
         if (!resend) {
@@ -419,3 +419,4 @@ export const server = {
     }),
   },
 };
+

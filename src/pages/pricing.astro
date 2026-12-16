@@ -2,17 +2,17 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Navbar from "../components/Navbar.astro";
 import Footer from "../components/Footer.astro";
-import ProjectPricingPlans from "../components/projects/ProjectPricingPlans.astro";
+import ProductPricingPlans from "../components/products/ProductPricingPlans.astro";
 import { getSiteSettings } from "../lib/settings";
-import { getPublishedProjects, getAllProjectPricingPlans } from "../services";
+import { getPublishedProducts, getAllProductPricingPlans } from "../services";
 
 const settings = await getSiteSettings();
 const siteName = settings.site_name || "SourceMonster";
 
-const publishedProjects = await getPublishedProjects();
-const plansMap = await getAllProjectPricingPlans();
+const publishedProducts = await getPublishedProducts();
+const plansMap = await getAllProductPricingPlans();
 
-const projectsWithPlans = publishedProjects
+const productsWithPlans = publishedProducts
   .map((p) => ({
     project: p,
     plans: plansMap[p.id] || [],
@@ -37,7 +37,7 @@ const projectsWithPlans = publishedProjects
         </p>
       </div>
 
-      {projectsWithPlans.length === 0 ? (
+      {productsWithPlans.length === 0 ? (
         <div class="text-center py-16 text-slate-500 dark:text-slate-400 text-sm">
           No pricing plans configured yet. <a href="/projects" class="text-primary hover:underline">Browse projects</a> or <a href="/#contact" class="text-primary hover:underline">contact us</a>.
         </div>
@@ -45,7 +45,7 @@ const projectsWithPlans = publishedProjects
         <div>
           <!-- Project Tabs -->
           <div class="flex flex-wrap items-center justify-center gap-2.5 mb-10" role="tablist">
-            {projectsWithPlans.map(({ project }, idx) => (
+            {productsWithPlans.map(({ project }, idx) => (
               <button
                 type="button"
                 role="tab"
@@ -64,12 +64,12 @@ const projectsWithPlans = publishedProjects
 
           <!-- Tab Panels -->
           <div>
-            {projectsWithPlans.map(({ project, plans }, idx) => (
+            {productsWithPlans.map(({ project, plans }, idx) => (
               <div
                 data-pricing-panel={project.id}
                 class={idx === 0 ? "block" : "hidden"}
               >
-                <ProjectPricingPlans
+                <ProductPricingPlans
                   projectTitle={project.title}
                   projectSlug={project.slug}
                   pricingPlans={plans}
@@ -109,3 +109,4 @@ const projectsWithPlans = publishedProjects
     });
   </script>
 </BaseLayout>
+

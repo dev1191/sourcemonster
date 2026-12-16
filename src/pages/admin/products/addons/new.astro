@@ -2,7 +2,7 @@
 import AdminLayout from "../../../../layouts/AdminLayout.astro";
 import {
   createAddon,
-  getAllAdminProjects,
+  getAllAdminProducts,
 } from "../../../../services";
 import { Button, Dropzone, Toast } from "../../../../components/ui";
 import { Card, CardHeader, CardTitle, CardContent } from "../../../../components/ui/card";
@@ -13,7 +13,7 @@ let errorMessage = "";
 const preselectedProductId = Astro.url.searchParams.get("projectId") || Astro.url.searchParams.get("productId") || "";
 
 // Fetch all parent projects for selection
-const allProjects = await getAllAdminProjects();
+const allProjects = await getAllAdminProducts();
 
 if (Astro.request.method === "POST") {
   try {
@@ -316,4 +316,5 @@ if (Astro.request.method === "POST") {
     </div>
   </form>
 </AdminLayout>
+
 

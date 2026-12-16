@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const projectSchema = z.object({
+export const productSchema = z.object({
   title: z.string().min(2, "Title must be at least 2 characters long"),
   slug: z
     .string()
@@ -45,14 +45,10 @@ export const projectSchema = z.object({
   seoDescription: z.string().optional().or(z.literal("")),
 });
 
-export type ProjectInput = z.infer<typeof projectSchema>;
-
-// Aliases for seamless backward compatibility
-export const productSchema = projectSchema;
-export type ProductInput = ProjectInput;
+export type ProductInput = z.infer<typeof productSchema>;
 
 
-export function parseProjectFormData(formData: FormData) {
+export function parseProductFormData(formData: FormData) {
   const title = formData.get("title")?.toString().trim() || "";
   const slug = formData.get("slug")?.toString().trim().toLowerCase() || "";
   const shortDescription = formData.get("shortDescription")?.toString().trim() || "";
@@ -118,3 +114,4 @@ export function parseProjectFormData(formData: FormData) {
     seoDescription,
   };
 }
+

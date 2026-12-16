@@ -1,30 +1,30 @@
 ---
 import AdminLayout from "../../../../layouts/AdminLayout.astro";
 import {
-  getAdminProjectById,
-  updateProject,
-  deleteProject,
-  deleteProjectGalleryImage,
+  getAdminProductById,
+  updateProduct,
+  deleteProduct,
+  deleteProductGalleryImage,
   getAllAdminAddons,
-  createProjectChangeLog,
-  updateProjectChangeLog,
-  deleteProjectChangeLog,
+  createProductChangeLog,
+  updateProductChangeLog,
+  deleteProductChangeLog,
 } from "../../../../services";
 import { logger } from "../../../../lib/logger";
-import { parseProjectFormData } from "../../../../lib/validation/project";
+import { parseProductFormData } from "../../../../lib/validation/product";
 import { Button, Toast } from "../../../../components/ui";
 import {
-  ProjectGeneralInfo,
-  ProjectFeaturesTech,
-  ProjectMediaUpload,
-  ProjectSidebarStatus,
-  ProjectLinksVersion,
-  ProjectSeoSection,
-  ProjectChangelogsManager,
-  ProjectAddonsManager,
-  ProjectDangerZone,
-  ProjectQuickReleaseChangelog,
-} from "../../../../components/admin/projects";
+  ProductGeneralInfo,
+  ProductFeaturesTech,
+  ProductMediaUpload,
+  ProductSidebarStatus,
+  ProductLinksVersion,
+  ProductSeoSection,
+  ProductChangelogsManager,
+  ProductAddonsManager,
+  ProductDangerZone,
+  ProductQuickReleaseChangelog,
+} from "../../../../components/admin/products";
 
 const { id } = Astro.params;
 
