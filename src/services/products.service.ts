@@ -66,7 +66,7 @@ export interface AdminProjectDetail {
 export async function getPublishedProducts(): Promise<ProductWithThumbnail[]> {
   const result = await db
     .select({
-      project: projects,
+      project: products,
       mediaRecord: media,
     })
     .from(products)
@@ -207,7 +207,7 @@ export async function getProductBySlug(
 export async function getAllAdminProducts(): Promise<ProductWithThumbnail[]> {
   const result = await db
     .select({
-      project: projects,
+      project: products,
       mediaRecord: media,
     })
     .from(products)
@@ -357,7 +357,7 @@ export async function createProduct(
   }
 
   const [newProject] = await db
-    .insert(projects)
+    .insert(products)
     .values({
       title,
       slug,
@@ -492,7 +492,7 @@ export async function updateProduct(
   }
 
   const [updated] = await db
-    .update(projects)
+    .update(products)
     .set({
       title,
       slug,
@@ -529,7 +529,7 @@ export async function updateProduct(
 }
 
 export async function deleteProduct(id: string): Promise<boolean> {
-  const deleted = await db.delete(projects).where(eq(products.id, id)).returning();
+  const deleted = await db.delete(products).where(eq(products.id, id)).returning();
   return deleted.length > 0;
 }
 
