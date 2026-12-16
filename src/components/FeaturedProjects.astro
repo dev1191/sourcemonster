@@ -7,7 +7,7 @@ const featuredProducts = products.filter((p) => p.isFeatured);
 const displayProducts = featuredProducts.length > 0 ? featuredProducts.slice(0, 4) : products.slice(0, 4);
 ---
 
-{displayProjects.length > 0 && (
+{displayProducts.length > 0 && (
   <section id="products" class="py-20 sm:py-32 bg-slate-50 dark:bg-[#070913] text-slate-900 dark:text-white relative overflow-hidden transition-colors border-t border-slate-200/80 dark:border-white/[0.08]">
     <!-- Ambient Lighting Glows -->
     <div class="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/10 rounded-full blur-[160px] pointer-events-none"></div>
